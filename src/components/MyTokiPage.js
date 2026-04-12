@@ -69,7 +69,7 @@ function apiKeyColumnRank(row, revealedKeyIds) {
   return 1;
 }
 
-const APICredentialsPage = ({
+const MyTokiPage = ({
   onApiKeyNameClick,
   revealedKeyIds,
   onOpenRevealModal,
@@ -106,7 +106,7 @@ const APICredentialsPage = ({
       row.status.toLowerCase().includes(searchValue.toLowerCase()) ||
       row.tier.toLowerCase().includes(searchValue.toLowerCase()) ||
       row.api.toLowerCase().includes(searchValue.toLowerCase()) ||
-      row.owner.toLowerCase().includes(searchValue.toLowerCase());
+      (row.user || '').toLowerCase().includes(searchValue.toLowerCase());
     const matchesStatus = statusFilters.length === 0 || statusFilters.includes(row.status);
     const matchesTier = tierFilters.length === 0 || tierFilters.includes(row.tier);
     return matchesSearch && matchesStatus && matchesTier;
@@ -123,7 +123,7 @@ const APICredentialsPage = ({
           cmp = (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
           break;
         case 2:
-          cmp = (a.owner || '').localeCompare(b.owner || '', undefined, { sensitivity: 'base' });
+          cmp = (a.user || '').localeCompare(b.user || '', undefined, { sensitivity: 'base' });
           break;
         case 3:
           cmp = (a.api || '').localeCompare(b.api || '', undefined, { sensitivity: 'base' });
@@ -192,7 +192,7 @@ const APICredentialsPage = ({
     const reason = (row.rejectionReason && String(row.rejectionReason).trim()) || REJECTION_REASON_FALLBACK;
     return (
       <Popover
-        id={`my-api-keys-rejected-${row.id}`}
+        id={`my-toki-rejected-${row.id}`}
         headerContent={
           <span
             style={{
@@ -305,7 +305,7 @@ const APICredentialsPage = ({
   return (
     <>
       <style>{`
-        .toolbar-api-credentials .pf-v6-c-toolbar__content:last-of-type {
+        .toolbar-my-toki .pf-v6-c-toolbar__content:last-of-type {
           display: flex;
           flex-direction: row;
           flex-wrap: nowrap;
@@ -327,7 +327,7 @@ const APICredentialsPage = ({
           display: none !important;
         }
         /* ToolbarFilter uses outline Labels — fill chip background like design (gray pill) */
-        .toolbar-api-credentials .pf-v6-c-label-group .pf-v6-c-label.pf-m-outline {
+        .toolbar-my-toki .pf-v6-c-label-group .pf-v6-c-label.pf-m-outline {
           --pf-v6-c-label--m-outline--BackgroundColor: var(--pf-t--global--color--nonstatus--gray--default);
           --pf-v6-c-label--BorderWidth: 0;
           --pf-v6-c-label--BorderColor: transparent;
@@ -339,45 +339,45 @@ const APICredentialsPage = ({
             --pf-t--global--color--nonstatus--gray--hover
           );
         }
-        .toolbar-api-credentials .pf-v6-c-label-group .pf-v6-c-label.pf-m-outline .pf-v6-c-label__actions .pf-v6-c-button {
+        .toolbar-my-toki .pf-v6-c-label-group .pf-v6-c-label.pf-m-outline .pf-v6-c-label__actions .pf-v6-c-button {
           --pf-v6-c-button__icon--Color: var(--pf-t--global--icon--color--regular);
         }
         /* Fixed column widths so expanding a row (colspan detail) does not reflow header/body columns */
-        .my-api-keys-table.pf-v6-c-table {
+        .my-toki-table.pf-v6-c-table {
           table-layout: fixed;
           width: 100%;
         }
-        .my-api-keys-table thead th:nth-child(1) {
+        .my-toki-table thead th:nth-child(1) {
           width: 4%;
         }
-        .my-api-keys-table thead th:nth-child(2) {
-          width: 21%;
+        .my-toki-table thead th:nth-child(2) {
+          width: 18%;
         }
-        .my-api-keys-table thead th:nth-child(3) {
-          width: 12%;
+        .my-toki-table thead th:nth-child(3) {
+          width: 14%;
         }
-        .my-api-keys-table thead th:nth-child(4) {
-          width: 12%;
+        .my-toki-table thead th:nth-child(4) {
+          width: 18%;
         }
-        .my-api-keys-table thead th:nth-child(5) {
+        .my-toki-table thead th:nth-child(5) {
           width: 10%;
         }
-        .my-api-keys-table thead th:nth-child(6) {
-          width: 10%;
+        .my-toki-table thead th:nth-child(6) {
+          width: 9%;
         }
-        .my-api-keys-table thead th:nth-child(7) {
-          width: 16%;
+        .my-toki-table thead th:nth-child(7) {
+          width: 9%;
         }
-        .my-api-keys-table thead th:nth-child(8) {
-          width: 10%;
+        .my-toki-table thead th:nth-child(8) {
+          width: 14%;
         }
-        .my-api-keys-table thead th:nth-child(9) {
-          width: 5%;
+        .my-toki-table thead th:nth-child(9) {
+          width: 4%;
         }
-        .my-api-keys-table tbody > tr > td {
+        .my-toki-table tbody > tr > td {
           vertical-align: middle;
         }
-        .my-api-keys-table .pf-v6-c-table__expandable-row-content {
+        .my-toki-table .pf-v6-c-table__expandable-row-content {
           overflow-wrap: anywhere;
           word-break: break-word;
           max-width: 100%;
@@ -428,7 +428,7 @@ const APICredentialsPage = ({
         </Flex>
 
         <Toolbar
-          className="toolbar-api-credentials"
+          className="toolbar-my-toki"
           clearAllFilters={clearAllFilters}
           clearFiltersButtonText="Clear filters"
           style={{ marginTop: 'var(--pf-t--global--spacer--md)' }}
@@ -511,8 +511,8 @@ const APICredentialsPage = ({
               </ToolbarFilter>
               <ToolbarItem>
                 <SearchInput
-                  placeholder="Find by Roni or Toki name"
-                  aria-label="Find by Roni or Toki name"
+                  placeholder="Find by Roni, Toki name, or User"
+                  aria-label="Find by Roni, Toki name, or User"
                   value={searchValue}
                   onChange={(_, value) => setSearchValue(value)}
                   onClear={() => setSearchValue('')}
@@ -524,7 +524,7 @@ const APICredentialsPage = ({
         </Toolbar>
 
         <div style={{ marginTop: 'var(--pf-t--global--spacer--sm)' }}>
-          <Table aria-label="My Toki table" className="my-api-keys-table" isExpandable>
+          <Table aria-label="My Toki table" className="my-toki-table" isExpandable>
           <Thead>
             <Tr>
               <Th
@@ -534,7 +534,7 @@ const APICredentialsPage = ({
                 }}
               />
               <Th sort={{ columnIndex: 1, sortBy: sortState, onSort: handleSort }}>Toki name</Th>
-              <Th sort={{ columnIndex: 2, sortBy: sortState, onSort: handleSort }}>Owner</Th>
+              <Th sort={{ columnIndex: 2, sortBy: sortState, onSort: handleSort }}>User</Th>
               <Th sort={{ columnIndex: 3, sortBy: sortState, onSort: handleSort }}>Roni</Th>
               <Th sort={{ columnIndex: 4, sortBy: sortState, onSort: handleSort }}>Status</Th>
               <Th
@@ -578,7 +578,7 @@ const APICredentialsPage = ({
                   </Td>
                   <Td style={{ verticalAlign: 'middle' }}>{renderApiKeyNameCell(row)}</Td>
                   <Td style={{ verticalAlign: 'middle' }}>
-                    <TruncatedTableText text={row.owner} />
+                    <TruncatedTableText text={row.user || '—'} />
                   </Td>
                   <Td style={{ verticalAlign: 'middle' }}>
                     <TruncatedTableLink
@@ -686,4 +686,4 @@ const APICredentialsPage = ({
   );
 };
 
-export default APICredentialsPage;
+export default MyTokiPage;

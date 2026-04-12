@@ -38,6 +38,7 @@ import TokiApprovalPage from './components/TokiApprovalPage';
 import ObservabilityPage from './components/ObservabilityPage';
 import RoniDetailsPage from './components/RoniDetailsPage';
 import MyTokiPage from './components/MyTokiPage';
+import TotoPage from './components/TotoPage';
 import TokiDetailPage from './components/TokiDetailPage';
 import RevealTokiModal from './components/RevealTokiModal';
 import EditTokiModal from './components/EditTokiModal';
@@ -55,7 +56,7 @@ import {
 
 const App = () => {
   const [isNavOpen, setIsNavOpen] = useState(true);
-  const [activeItem, setActiveItem] = useState('api-key-approvals');
+  const [activeItem, setActiveItem] = useState('toto');
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [isAppsDropdownOpen, setIsAppsDropdownOpen] = useState(false);
   const [isGatewayDetailsOpen, setIsGatewayDetailsOpen] = useState(false);
@@ -532,6 +533,18 @@ const App = () => {
     <Nav onSelect={onNavSelect} aria-label="Navigation">
       <NavList>
         <NavItem
+          itemId="toto"
+          isActive={activeItem === 'toto'}
+          onClick={() => {
+            setActiveItem('toto');
+            setSelectedApiKey(null);
+            setSelectedApiDetails(null);
+            setProductDetailSource(null);
+          }}
+        >
+          Toto
+        </NavItem>
+        <NavItem
           itemId="api-access"
           isActive={activeItem === 'api-access'}
           onClick={() => {
@@ -617,6 +630,22 @@ const App = () => {
     }
     
     switch (activeItem) {
+      case 'toto':
+        return (
+          <TotoPage
+            onGoToMyToki={() => {
+              setSelectedApiDetails(null);
+              setProductDetailSource(null);
+              setActiveItem('api-access');
+            }}
+            onGoToTokiApproval={() => {
+              setSelectedApiDetails(null);
+              setProductDetailSource(null);
+              setActiveItem('api-key-approvals');
+            }}
+            onGoToObservability={() => setActiveItem('observability')}
+          />
+        );
       case 'observability':
         return <ObservabilityPage />;
       case 'gateways':

@@ -12,7 +12,12 @@ import {
   Label,
   Content
 } from '@patternfly/react-core';
-import { ChartLineIcon, DatabaseIcon, ExclamationTriangleIcon } from '@patternfly/react-icons';
+import {
+  ArrowsAltHIcon,
+  ChartLineIcon,
+  DatabaseIcon,
+  ExclamationTriangleIcon
+} from '@patternfly/react-icons';
 import { pf, borderDefaultStyle } from '../styles/pf6Tokens';
 
 /** Mock time series: requests per minute (last 12 intervals). */
@@ -49,6 +54,13 @@ function buildAreaPath(values, width, height, padY) {
   });
   area += `${width},${height} Z`;
   return { line: line.trim(), area };
+}
+
+/** Cubic ribbon between two vertical spans (Sankey-style link). */
+function sankeyRibbonPath(x0, y0t, y0b, x1, y1t, y1b) {
+  const cx0 = x0 + (x1 - x0) * 0.45;
+  const cx1 = x1 - (x1 - x0) * 0.45;
+  return `M ${x0},${y0t} C ${cx0},${y0t} ${cx1},${y1t} ${x1},${y1t} L ${x1},${y1b} C ${cx1},${y1b} ${cx0},${y0b} ${x0},${y0b} Z`;
 }
 
 function buildSparkPaths(values, width, height) {
@@ -293,6 +305,183 @@ const TrafficOutcomeCard = () => {
   );
 };
 
+/**
+ * Mock traffic Sankey: client channels → API gateway → HTTP outcomes.
+ * Pure SVG; widths follow relative request share (demo).
+ */
+const TrafficSankeyCard = () => {
+  const w = 560;
+  const h = 200;
+  const padY = 20;
+  const innerH = h - padY * 2;
+
+  const left = [
+    { id: 'mobile', label: 'Mobile', w: 0.35, color: pf.color.brand },
+    { id: 'web', label: 'Web', w: 0.45, color: pf.color.info },
+    { id: 'partner', label: 'Partner', w: 0.2, color: pf.color.series2 }
+  ];
+  const right = [
+    { id: 'ok', label: '2xx', w: 0.88, color: pf.color.success },
+    { id: 'c4', label: '4xx', w: 0.08, color: pf.color.warning },
+    { id: 'c5', label: '5xx', w: 0.04, color: pf.color.danger }
+  ];
+
+  let y = padY;
+  const leftSegs = left.map((node) => {
+    const segH = node.w * innerH;
+    const seg = { ...node, y0: y, y1: y + segH, ym: y + segH / 2 };
+    y += segH;
+    return seg;
+  });
+
+  y = padY;
+  const rightSegs = right.map((node) => {
+    const segH = node.w * innerH;
+    const seg = { ...node, y0: y, y1: y + segH, ym: y + segH / 2 };
+    y += segH;
+    return seg;
+  });
+
+  const xL = 20;
+  const xL2 = 34;
+  const xG0 = 248;
+  const xG1 = 272;
+  const xR0 = 486;
+  const xR1 = 500;
+
+  return (
+    <Card>
+      <CardHeader>
+        <Flex
+          justifyContent={{ default: 'justifyContentSpaceBetween' }}
+          alignItems={{ default: 'alignItemsCenter' }}
+          flexWrap={{ default: 'nowrap' }}
+        >
+          <CardTitle>
+            <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapSm' }}>
+              <ArrowsAltHIcon style={{ color: pf.color.brand }} />
+              Traffic flow (Sankey)
+            </Flex>
+          </CardTitle>
+          <Label color="blue" isCompact>
+            Demo data
+          </Label>
+        </Flex>
+      </CardHeader>
+      <CardBody>
+        <Content>
+          <small style={{ color: pf.color.textSubtle }}>
+            Relative request volume from client channels, through the API gateway, to HTTP outcomes (simulated).
+          </small>
+        </Content>
+        <svg
+          width="100%"
+          height={h}
+          viewBox={`0 0 ${w} ${h}`}
+          style={{ marginTop: pf.space.md, display: 'block', maxWidth: '100%' }}
+          role="img"
+          aria-label="Sankey diagram of traffic from Mobile, Web, and Partner through gateway to 2xx, 4xx, and 5xx responses"
+        >
+          {/* Gateway column */}
+          <rect
+            x={xG0}
+            y={padY}
+            width={xG1 - xG0}
+            height={innerH}
+            rx={4}
+            fill={pf.color.bg100}
+            stroke={pf.color.borderSubtle}
+          />
+          <text
+            x={(xG0 + xG1) / 2}
+            y={padY + innerH / 2}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            style={{ fill: pf.color.textSubtle, fontSize: 11, fontWeight: 600 }}
+          >
+            Gateway
+          </text>
+
+          {/* Left nodes */}
+          {leftSegs.map((s) => (
+            <rect
+              key={s.id}
+              x={xL}
+              y={s.y0}
+              width={xL2 - xL}
+              height={s.y1 - s.y0}
+              rx={2}
+              fill={s.color}
+              opacity={0.9}
+            />
+          ))}
+          {/* Right nodes */}
+          {rightSegs.map((s) => (
+            <rect
+              key={s.id}
+              x={xR0}
+              y={s.y0}
+              width={xR1 - xR0}
+              height={s.y1 - s.y0}
+              rx={2}
+              fill={s.color}
+              opacity={0.9}
+            />
+          ))}
+
+          {/* L → gateway */}
+          {leftSegs.map((s) => (
+            <path
+              key={`lg-${s.id}`}
+              d={sankeyRibbonPath(xL2, s.y0, s.y1, xG0, s.y0, s.y1)}
+              fill={s.color}
+              opacity={0.35}
+              stroke="none"
+            />
+          ))}
+
+          {/* Gateway → outcomes */}
+          {rightSegs.map((s) => (
+            <path
+              key={`gr-${s.id}`}
+              d={sankeyRibbonPath(xG1, s.y0, s.y1, xR0, s.y0, s.y1)}
+              fill={s.color}
+              opacity={0.4}
+              stroke="none"
+            />
+          ))}
+
+          {/* Labels */}
+          {leftSegs.map((s) => (
+            <text
+              key={`tl-${s.id}`}
+              x={xL - 4}
+              y={s.ym}
+              textAnchor="end"
+              dominantBaseline="middle"
+              style={{ fill: pf.color.textRegular, fontSize: 11, fontWeight: 600 }}
+            >
+              {s.label}
+            </text>
+          ))}
+          {rightSegs.map((s) => (
+            <text
+              key={`tr-${s.id}`}
+              x={xR1 + 6}
+              y={s.ym}
+              textAnchor="start"
+              dominantBaseline="middle"
+              style={{ fill: pf.color.textRegular, fontSize: 11, fontWeight: 600 }}
+            >
+              {s.label}
+            </text>
+          ))}
+        </svg>
+      </CardBody>
+    </Card>
+  );
+};
+
 const ErrorRateSparkCard = ({ sparkId }) => {
   const w = 280;
   const h = 64;
@@ -357,6 +546,9 @@ const ObservabilityPage = () => {
           </GridItem>
           <GridItem span={12} md={6}>
             <ErrorRateSparkCard sparkId={sparkGradId} />
+          </GridItem>
+          <GridItem span={12}>
+            <TrafficSankeyCard />
           </GridItem>
         </Grid>
       </PageSection>

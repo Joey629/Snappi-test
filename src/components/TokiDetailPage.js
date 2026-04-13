@@ -35,16 +35,16 @@ import {
   TimesIcon
 } from '@patternfly/react-icons';
 import { getTierTooltipText } from '../data/apiCredentialsModel';
-import { renderApiKeyField } from './apiKeyFieldDisplay';
-import { ApiKeyNameText } from './ApiKeyNameText';
+import { renderTokiSecretField } from './apiKeyFieldDisplay';
+import { TokiNameText } from './TokiNameText';
 
-const CURL_EXAMPLE = `curl -X GET "https://api.example.com/v1/resource" \\
-  -H "Authorization: Bearer YOUR_API_KEY" \\
+const CURL_EXAMPLE = `curl -X GET "https://svc.example.com/v1/resource" \\
+  -H "Authorization: Bearer YOUR_TOKI_TOKEN" \\
   -H "Accept: application/json"`;
 
-const NODE_EXAMPLE = `const res = await fetch('https://api.example.com/v1/resource', {
+const NODE_EXAMPLE = `const res = await fetch('https://svc.example.com/v1/resource', {
   headers: {
-    Authorization: 'Bearer YOUR_API_KEY',
+    Authorization: 'Bearer YOUR_TOKI_TOKEN',
     Accept: 'application/json'
   }
 });
@@ -53,13 +53,13 @@ const data = await res.json();`;
 const PYTHON_EXAMPLE = `import requests
 
 r = requests.get(
-    'https://api.example.com/v1/resource',
-    headers={'Authorization': 'Bearer YOUR_API_KEY', 'Accept': 'application/json'}
+    'https://svc.example.com/v1/resource',
+    headers={'Authorization': 'Bearer YOUR_TOKI_TOKEN', 'Accept': 'application/json'}
 )
 print(r.json())`;
 
-const GO_EXAMPLE = `req, _ := http.NewRequest("GET", "https://api.example.com/v1/resource", nil)
-req.Header.Set("Authorization", "Bearer YOUR_API_KEY")
+const GO_EXAMPLE = `req, _ := http.NewRequest("GET", "https://svc.example.com/v1/resource", nil)
+req.Header.Set("Authorization", "Bearer YOUR_TOKI_TOKEN")
 req.Header.Set("Accept", "application/json")
 client := &http.Client{}
 resp, _ := client.Do(req)`;
@@ -88,17 +88,17 @@ const renderStatus = (status) => {
 const TokiDetailPage = ({
   credential,
   onBack,
-  revealedKeyIds,
+  revealedTokiIds,
   onOpenRevealModal,
   onOpenEdit,
   onOpenDelete,
-  /** 'my-api-keys' | 'api-catalog' — catalog flow: Roni catalog → Roni product → Toki name */
-  breadcrumbSource = 'my-api-keys',
-  catalogApiName,
-  onNavigateToApiCatalog,
-  onNavigateToParentApi,
+  /** 'my-toki-list' | 'roni-catalog' — catalog flow: Roni catalog → Roni product → Toki name */
+  breadcrumbSource = 'my-toki-list',
+  catalogRoniName,
+  onNavigateToRoniCatalog,
+  onNavigateToParentRoni,
   /** Rejected: open Request Toki modal on current page */
-  onRequestNewApiKey,
+  onRequestAnotherToki,
   requestSubmitSuccessAlert = false,
   onDismissRequestSubmitSuccessAlert
 }) => {
@@ -110,9 +110,9 @@ const TokiDetailPage = ({
     return null;
   }
 
-  const { name, owner, api, status, tier, requestedTime, rejectionReason, apiKeyState, useCase } = credential;
+  const { name, owner, roni, status, tier, requestedTime, rejectionReason, tokiRevealState, useCase } = credential;
   const tierTooltipText = getTierTooltipText(tier);
-  const revealedSet = revealedKeyIds instanceof Set ? revealedKeyIds : new Set();
+  const revealedSet = revealedTokiIds instanceof Set ? revealedTokiIds : new Set();
   const codeByLang = {
     curl: CURL_EXAMPLE,
     node: NODE_EXAMPLE,
@@ -162,16 +162,16 @@ const TokiDetailPage = ({
           />
         )}
         <Breadcrumb className="toki-detail-breadcrumb" style={{ flexWrap: 'wrap' }}>
-          {breadcrumbSource === 'api-catalog' ? (
+          {breadcrumbSource === 'roni-catalog' ? (
             <>
               <BreadcrumbItem>
-                <Button variant="link" onClick={onNavigateToApiCatalog} isInline>
+                <Button variant="link" onClick={onNavigateToRoniCatalog} isInline>
                   Roni catalog
                 </Button>
               </BreadcrumbItem>
               <BreadcrumbItem>
-                <Button variant="link" onClick={onNavigateToParentApi} isInline>
-                  {catalogApiName || api}
+                <Button variant="link" onClick={onNavigateToParentRoni} isInline>
+                  {catalogRoniName || roni}
                 </Button>
               </BreadcrumbItem>
               <BreadcrumbItem
@@ -183,7 +183,7 @@ const TokiDetailPage = ({
                   overflowWrap: 'anywhere'
                 }}
               >
-                <ApiKeyNameText name={name} truncate={false} />
+                <TokiNameText name={name} truncate={false} />
               </BreadcrumbItem>
             </>
           ) : (
@@ -202,7 +202,7 @@ const TokiDetailPage = ({
                   overflowWrap: 'anywhere'
                 }}
               >
-                <ApiKeyNameText name={name} truncate={false} />
+                <TokiNameText name={name} truncate={false} />
               </BreadcrumbItem>
             </>
           )}
@@ -229,7 +229,7 @@ const TokiDetailPage = ({
                   marginBlock: 0
                 }}
               >
-                <ApiKeyNameText name={name} truncate={false} />
+                <TokiNameText name={name} truncate={false} />
               </Title>
               <FlexItem style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
                 {renderStatus(status)}
@@ -269,7 +269,7 @@ const TokiDetailPage = ({
                       overflowWrap: 'anywhere'
                     }}
                   >
-                    <ApiKeyNameText name={name} truncate={false} />
+                    <TokiNameText name={name} truncate={false} />
                   </DescriptionListDescription>
                 </DescriptionListGroup>
                 <DescriptionListGroup>
@@ -290,7 +290,7 @@ const TokiDetailPage = ({
                   <DescriptionListDescription>{owner}</DescriptionListDescription>
                 </DescriptionListGroup>
                 <DescriptionListGroup>
-                  <DescriptionListTerm>API</DescriptionListTerm>
+                  <DescriptionListTerm>Roni</DescriptionListTerm>
                   <DescriptionListDescription
                     style={{
                       whiteSpace: 'normal',
@@ -311,7 +311,7 @@ const TokiDetailPage = ({
                         height: 'auto'
                       }}
                     >
-                      {api}
+                      {roni}
                     </Button>
                   </DescriptionListDescription>
                 </DescriptionListGroup>
@@ -337,7 +337,7 @@ const TokiDetailPage = ({
                             </span>{' '}
                             {rejectionReason || 'No additional details were provided for this rejection.'}
                           </div>
-                          <Button variant="link" isInline onClick={() => onRequestNewApiKey?.()}>
+                          <Button variant="link" isInline onClick={() => onRequestAnotherToki?.()}>
                             Request a new Toki
                           </Button>
                         </>
@@ -360,11 +360,11 @@ const TokiDetailPage = ({
                   <DescriptionListGroup>
                     <DescriptionListTerm>Toki</DescriptionListTerm>
                     <DescriptionListDescription>
-                      {renderApiKeyField({
+                      {renderTokiSecretField({
                         status,
                         rowId: credential.id,
-                        apiKeyState,
-                        revealedKeyIds: revealedSet,
+                        tokiRevealState,
+                        revealedTokiIds: revealedSet,
                         onOpenReveal: onOpenRevealModal,
                         interactive: true
                       })}
@@ -392,7 +392,7 @@ const TokiDetailPage = ({
                           marginTop: '4px'
                         }}
                       >
-                        Use these code examples to test the API with your tier key.
+                        Use these code examples to exercise the Roni with your tier Toki credential.
                       </div>
                     </div>
                   </CardTitle>

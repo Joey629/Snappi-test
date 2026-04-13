@@ -38,9 +38,9 @@ import {
   USE_CASE_EXPANDED_TEXT
 } from '../data/apiCredentialsModel';
 import { TierSortableColumnHeader } from './TierSortableColumnHeader';
-import { TruncatedTableLink, TruncatedTableText, UseCaseTwoLineCell } from './ApiKeyNameText';
-import { ApproveApiKeyModal, RejectApiKeyModal } from './TokiApprovalActionModals';
-import { BulkApproveApiKeysModal, BulkRejectApiKeysModal } from './BulkTokiApprovalModals';
+import { TruncatedTableLink, TruncatedTableText, UseCaseTwoLineCell } from './TokiNameText';
+import { ApproveTokiModal, RejectTokiModal } from './TokiApprovalActionModals';
+import { BulkApproveTokisModal, BulkRejectTokisModal } from './BulkTokiApprovalModals';
 import TokiApprovalResultToast from './TokiApprovalResultToast';
 
 /** Wider than shared Tier min — approvals table uses fixed layout; header needs Tier + sort + help */
@@ -107,7 +107,7 @@ const bulkActionButtonStyle = {
   borderRadius: 'var(--pf-t--global--border--radius--large)'
 };
 
-const TokiApprovalPage = ({ onNavigateToApiCatalog }) => {
+const TokiApprovalPage = ({ onNavigateToRoniCatalog }) => {
   const [credentialsData, setCredentialsData] = useState(() => buildCredentialsData());
 
   const [projectOpen, setProjectOpen] = useState(false);
@@ -162,7 +162,7 @@ const TokiApprovalPage = ({ onNavigateToApiCatalog }) => {
     const matchesSearch =
       !q ||
       (row.name && row.name.toLowerCase().includes(q)) ||
-      row.api.toLowerCase().includes(q) ||
+      row.roni.toLowerCase().includes(q) ||
       row.owner.toLowerCase().includes(q) ||
       useCaseText.includes(q) ||
       statusForSearch.includes(q) ||
@@ -183,7 +183,7 @@ const TokiApprovalPage = ({ onNavigateToApiCatalog }) => {
           cmp = (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
           break;
         case 2:
-          cmp = (a.api || '').localeCompare(b.api || '', undefined, { sensitivity: 'base' });
+          cmp = (a.roni || '').localeCompare(b.roni || '', undefined, { sensitivity: 'base' });
           break;
         case 3: {
           const ua = (a.useCase || USE_CASE_EXPANDED_TEXT) || '';
@@ -315,7 +315,7 @@ const TokiApprovalPage = ({ onNavigateToApiCatalog }) => {
       next.delete(row.id);
       return next;
     });
-    setApprovalToast({ kind: 'approve', count: 1, api: row.api, requester: row.owner });
+    setApprovalToast({ kind: 'approve', count: 1, roni: row.roni, requester: row.owner });
   };
 
   const handleRejectFromModal = (row, reason) => {
@@ -327,7 +327,7 @@ const TokiApprovalPage = ({ onNavigateToApiCatalog }) => {
       next.delete(row.id);
       return next;
     });
-    setApprovalToast({ kind: 'reject', count: 1, api: row.api, requester: row.owner });
+    setApprovalToast({ kind: 'reject', count: 1, roni: row.roni, requester: row.owner });
   };
 
   const renderStatus = (status) => {
@@ -361,7 +361,7 @@ const TokiApprovalPage = ({ onNavigateToApiCatalog }) => {
       row.rejectionReason || 'No additional details were provided for this rejection.';
     return (
       <Popover
-        aria-label={`Rejection reason for ${row.api}`}
+        aria-label={`Rejection reason for ${row.roni}`}
         headerContent="Rejection reason"
         showClose
         closeBtnAriaLabel="Close"
@@ -381,7 +381,7 @@ const TokiApprovalPage = ({ onNavigateToApiCatalog }) => {
       >
         <Button
           variant="plain"
-          aria-label={`Rejected — open rejection reason for request: ${row.api}`}
+          aria-label={`Rejected — open rejection reason for request: ${row.roni}`}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -818,8 +818,8 @@ const TokiApprovalPage = ({ onNavigateToApiCatalog }) => {
                       onChange={(_e, checked) => toggleRowSelected(row.id, checked, row.status)}
                       aria-label={
                         row.status === 'Pending'
-                          ? `Select request for ${row.api} (${row.owner})`
-                          : `Cannot select request for ${row.api} (${approvalStatusLabel(row.status)} keys are not selectable)`
+                          ? `Select request for ${row.roni} (${row.owner})`
+                          : `Cannot select request for ${row.roni} (${approvalStatusLabel(row.status)} keys are not selectable)`
                       }
                     />
                   </Td>
@@ -828,11 +828,11 @@ const TokiApprovalPage = ({ onNavigateToApiCatalog }) => {
                   </Td>
                   <Td style={APPROVALS_API_COL_STYLE}>
                     <TruncatedTableLink
-                      text={row.api}
+                      text={row.roni}
                       href="#"
                       onClick={(e) => {
                         e.preventDefault();
-                        onNavigateToApiCatalog?.(row.api);
+                        onNavigateToRoniCatalog?.(row.roni);
                       }}
                     />
                   </Td>
@@ -903,39 +903,39 @@ const TokiApprovalPage = ({ onNavigateToApiCatalog }) => {
         </Table>
         </div>
       </PageSection>
-      <ApproveApiKeyModal
+      <ApproveTokiModal
         isOpen={Boolean(approveRow)}
         onClose={() => setApproveRow(null)}
         row={approveRow}
         onApprove={handleApproveFromModal}
       />
-      <RejectApiKeyModal
+      <RejectTokiModal
         isOpen={Boolean(rejectRow)}
         onClose={() => setRejectRow(null)}
         row={rejectRow}
         onReject={handleRejectFromModal}
       />
       {bulkApproveRows ? (
-        <BulkApproveApiKeysModal
+        <BulkApproveTokisModal
           onClose={() => setBulkApproveRows(null)}
           initialRows={bulkApproveRows}
           onConfirm={handleBulkApproveByIds}
-          onNavigateToApiCatalog={onNavigateToApiCatalog}
+          onNavigateToRoniCatalog={onNavigateToRoniCatalog}
         />
       ) : null}
       {bulkRejectRows ? (
-        <BulkRejectApiKeysModal
+        <BulkRejectTokisModal
           onClose={() => setBulkRejectRows(null)}
           initialRows={bulkRejectRows}
           onConfirm={handleBulkRejectByIds}
-          onNavigateToApiCatalog={onNavigateToApiCatalog}
+          onNavigateToRoniCatalog={onNavigateToRoniCatalog}
         />
       ) : null}
       {approvalToast ? (
         <TokiApprovalResultToast
           kind={approvalToast.kind}
           count={approvalToast.count}
-          api={approvalToast.api}
+          api={approvalToast.roni}
           requester={approvalToast.requester}
           onClose={dismissApprovalToast}
         />

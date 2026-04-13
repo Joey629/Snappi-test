@@ -1,5 +1,5 @@
 /**
- * Single source of truth for My API keys table and API key detail page field values.
+ * Single source of truth for My Toki table and Toki detail page field values.
  */
 
 import { CATALOG_PRODUCT_NAMES, getCatalogProductByName } from './apiCatalogModel';
@@ -22,23 +22,23 @@ export const USE_CASE_MOCK_SAMPLES = [
   'Webhook subscription lifecycle demo.'
 ];
 
-const KEY_NAMES = [
-  'Demo-Key-01',
-  'Demo-Key-02',
-  'Demo-Key-03',
-  'Demo-Key-04',
-  'Demo-Key-05',
-  'Demo-Key-06',
-  'Demo-Key-07',
-  'Demo-Key-08',
-  'Demo-Key-09',
-  'Demo-Key-10',
-  'Demo-Key-11',
-  'Demo-Key-12',
-  'Demo-Key-13',
-  'Demo-Key-14',
-  'Demo-Key-15',
-  'Demo-Key-16'
+const TOKI_DEMO_NAMES = [
+  'Demo-Toki-01',
+  'Demo-Toki-02',
+  'Demo-Toki-03',
+  'Demo-Toki-04',
+  'Demo-Toki-05',
+  'Demo-Toki-06',
+  'Demo-Toki-07',
+  'Demo-Toki-08',
+  'Demo-Toki-09',
+  'Demo-Toki-10',
+  'Demo-Toki-11',
+  'Demo-Toki-12',
+  'Demo-Toki-13',
+  'Demo-Toki-14',
+  'Demo-Toki-15',
+  'Demo-Toki-16'
 ];
 
 const STATUSES = [
@@ -113,24 +113,24 @@ export const CREDENTIAL_OWNERS = [
   'applicant-aj@demo.example'
 ];
 
-/** Owner assigned to newly requested keys (demo “current user”). */
+/** Owner assigned to newly requested Toki rows (demo “current user”). */
 export const DEMO_CURRENT_USER_OWNER = 'demo.you@example.com';
 
-/** Extra API labels for Request API key modal (search / scroll demos) — generic only. */
-const REQUESTABLE_API_EXTRA = [
-  'Sample API G',
-  'Sample API H',
-  'Sample API I',
-  'Sample API J',
-  'Sample API K'
+/** Extra Roni labels for Request Toki modal (search / scroll demos) — generic only. */
+const REQUESTABLE_RONI_EXTRA = [
+  'Sample Roni G',
+  'Sample Roni H',
+  'Sample Roni I',
+  'Sample Roni J',
+  'Sample Roni K'
 ];
 
-/** APIs available in Request API key modal (deduped, no placeholder row label) */
-export const REQUESTABLE_API_NAMES = [...new Set([...CATALOG_PRODUCT_NAMES, ...REQUESTABLE_API_EXTRA])].sort((a, b) =>
+/** Ronis available in Request Toki modal (deduped, no placeholder row label) */
+export const REQUESTABLE_RONI_NAMES = [...new Set([...CATALOG_PRODUCT_NAMES, ...REQUESTABLE_RONI_EXTRA])].sort((a, b) =>
   a.localeCompare(b)
 );
 
-const API_KEY_STATES = [
+const TOKI_MASK_STATES = [
   'viewed',
   'masked',
   'generating',
@@ -157,7 +157,8 @@ const REJECTION_REASONS = [
   null,
   null,
   null,
-  'Scope or tier not approved for this sample API (demo).',
+  'Scope or tier not approved for this sample Roni (demo).',
+  null,
   null,
   null,
   null,
@@ -168,11 +169,11 @@ const REJECTION_REASONS = [
   null
 ];
 
-/** Tier options for filters and Edit API key modal */
+/** Tier options for filters and Edit Toki modal */
 export const CREDENTIAL_TIER_OPTIONS = ['Bronze', 'Gold', 'Silver', 'Low', 'High', 'New', 'Old'];
 
 /**
- * Tier choices in Edit API key modal — outline label + daily limit (matches design).
+ * Tier choices in Edit Toki modal — outline label + daily limit (matches design).
  * @type {{ value: string, description: string }[]}
  */
 export const EDIT_MODAL_TIER_OPTIONS = [
@@ -220,72 +221,72 @@ function formatRequestedTimeFromUtcMs(ms) {
   );
 }
 
-/** Canonical “requested” stamp for new keys and tables (matches column format). */
+/** Canonical “requested” stamp for new rows and tables (matches column format). */
 export const REQUESTED_TIME_DISPLAY = formatRequestedTimeUtc(2026, 0, 24, 10, 15);
 
-/** Non-empty API key names: letters (any case), digits, and hyphen only (Request API key / validation UX). */
-export const API_KEY_NAME_PATTERN = /^[a-zA-Z0-9-]+$/;
+/** Toki names: letters (any case), digits, and hyphen only (validation UX). */
+export const TOKI_NAME_PATTERN = /^[a-zA-Z0-9-]+$/;
 
-export const API_KEY_NAME_FORMAT_ERROR =
+export const TOKI_NAME_FORMAT_ERROR =
   "Only letters, numbers, and hyphens (-) are allowed. No spaces or other characters (e.g. 'My-Toki-01').";
 
-export const API_KEY_NAME_DUPLICATE_ERROR =
-  'Toki name already in use. Enter a unique name.';
+export const TOKI_NAME_DUPLICATE_ERROR = 'Toki name already in use. Enter a unique name.';
 
 export function buildCredentialsData() {
-  return KEY_NAMES.map((name, i) => {
-    const apiName = CATALOG_PRODUCT_NAMES[i % CATALOG_PRODUCT_NAMES.length];
-    const catalog = getCatalogProductByName(apiName);
+  return TOKI_DEMO_NAMES.map((name, i) => {
+    const roniName = CATALOG_PRODUCT_NAMES[i % CATALOG_PRODUCT_NAMES.length];
+    const catalog = getCatalogProductByName(roniName);
     return {
-    id: `cred-${i}`,
-    name,
-    user: DEMO_TABLE_USER_NAMES[i % DEMO_TABLE_USER_NAMES.length],
-    owner: catalog?.owner ?? CREDENTIAL_OWNERS[i % CREDENTIAL_OWNERS.length],
-    api: apiName,
-    status: STATUSES[i],
-    tier: TIERS[i],
-    apiKeyState: API_KEY_STATES[i],
-    requestedTime: formatRequestedTimeFromUtcMs(Date.UTC(2026, 0, 24, 10, 15) - i * 45 * 60 * 1000),
-    rejectionReason: REJECTION_REASONS[i] || undefined,
-    useCase: USE_CASE_MOCK_SAMPLES[i % USE_CASE_MOCK_SAMPLES.length]
-  };
+      id: `cred-${i}`,
+      name,
+      user: DEMO_TABLE_USER_NAMES[i % DEMO_TABLE_USER_NAMES.length],
+      owner: catalog?.owner ?? CREDENTIAL_OWNERS[i % CREDENTIAL_OWNERS.length],
+      roni: roniName,
+      status: STATUSES[i],
+      tier: TIERS[i],
+      tokiRevealState: TOKI_MASK_STATES[i],
+      requestedTime: formatRequestedTimeFromUtcMs(Date.UTC(2026, 0, 24, 10, 15) - i * 45 * 60 * 1000),
+      rejectionReason: REJECTION_REASONS[i] || undefined,
+      useCase: USE_CASE_MOCK_SAMPLES[i % USE_CASE_MOCK_SAMPLES.length]
+    };
   });
 }
 
 /**
- * Demo rows for API catalog → API details → API keys tab (matches design: filters, expand, statuses).
- * @param {string} catalogApiName — Current API product name from catalog
+ * Demo rows for Roni catalog → product details → Toki tab (matches design: filters, expand, statuses).
+ * @param {string} catalogRoniName — Current Roni product name from catalog
  */
-export function buildCatalogDetailsApiKeysDemo(catalogApiName) {
-  const base = (suffix) => `catalog-api-keys-${catalogApiName.replace(/\s+/g, '-').toLowerCase()}-${suffix}`;
+export function buildCatalogDetailsTokiDemo(catalogRoniName) {
+  const base = (suffix) =>
+    `catalog-toki-rows-${catalogRoniName.replace(/\s+/g, '-').toLowerCase()}-${suffix}`;
   return [
     {
       id: base('1'),
-      name: 'Catalog-demo-key-01',
-      api: catalogApiName,
+      name: 'Catalog-demo-toki-01',
+      roni: catalogRoniName,
       status: 'Active',
       tier: 'Low',
-      apiKeyState: 'viewed',
+      tokiRevealState: 'viewed',
       requestedTime: REQUESTED_TIME_DISPLAY,
       useCase: USE_CASE_EXPANDED_TEXT
     },
     {
       id: base('2'),
-      name: 'Catalog-demo-key-02',
-      api: catalogApiName,
+      name: 'Catalog-demo-toki-02',
+      roni: catalogRoniName,
       status: 'Active',
       tier: 'High',
-      apiKeyState: 'viewed',
+      tokiRevealState: 'viewed',
       requestedTime: formatRequestedTimeFromUtcMs(Date.UTC(2026, 0, 24, 10, 15) - 45 * 60 * 1000),
       useCase: USE_CASE_EXPANDED_TEXT
     },
     {
       id: base('3'),
-      name: 'Catalog-demo-key-03',
-      api: catalogApiName,
+      name: 'Catalog-demo-toki-03',
+      roni: catalogRoniName,
       status: 'Pending',
       tier: 'Low',
-      apiKeyState: 'masked',
+      tokiRevealState: 'masked',
       requestedTime: formatRequestedTimeFromUtcMs(Date.UTC(2026, 0, 24, 10, 15) - 90 * 60 * 1000),
       useCase: USE_CASE_EXPANDED_TEXT
     }

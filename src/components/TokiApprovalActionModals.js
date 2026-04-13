@@ -39,7 +39,7 @@ function RequestSummaryBody({ row }) {
       </DescriptionListGroup>
       <DescriptionListGroup>
         <DescriptionListTerm style={dtStyle}>Roni</DescriptionListTerm>
-        <DescriptionListDescription>{row.api}</DescriptionListDescription>
+        <DescriptionListDescription>{row.roni}</DescriptionListDescription>
       </DescriptionListGroup>
       <DescriptionListGroup>
         <DescriptionListTerm style={dtStyle}>Tier</DescriptionListTerm>
@@ -73,7 +73,7 @@ function RequestSummaryBody({ row }) {
 /**
  * Approve a pending Toki request — same modal width as Request Toki (`variant="small"`).
  */
-export function ApproveApiKeyModal({ isOpen, onClose, row, onApprove }) {
+export function ApproveTokiModal({ isOpen, onClose, row, onApprove }) {
   return (
     <Modal
       isOpen={isOpen}
@@ -105,7 +105,7 @@ export function ApproveApiKeyModal({ isOpen, onClose, row, onApprove }) {
 /**
  * Reject a pending Toki request — same modal width as Request Toki (`variant="small"`).
  */
-export function RejectApiKeyModal({ isOpen, onClose, row, onReject }) {
+export function RejectTokiModal({ isOpen, onClose, row, onReject }) {
   const [reason, setReason] = useState('');
 
   useEffect(() => {

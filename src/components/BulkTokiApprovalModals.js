@@ -40,7 +40,7 @@ const BULK_SUMMARY_STICKY_TH_STYLE = {
 /** Shown on row remove control */
 const BULK_REMOVE_FROM_BATCH_TOOLTIP = 'Remove from this batch.';
 
-function SelectedRowsTable({ rows, onRemoveRow, onNavigateToApiCatalog }) {
+function SelectedRowsTable({ rows, onRemoveRow, onNavigateToRoniCatalog }) {
   const scrollable = rows.length > 4;
   const thStyle = scrollable ? BULK_SUMMARY_STICKY_TH_STYLE : undefined;
 
@@ -76,9 +76,9 @@ function SelectedRowsTable({ rows, onRemoveRow, onNavigateToApiCatalog }) {
               <Button
                 variant="link"
                 isInline
-                onClick={() => onNavigateToApiCatalog?.(row.api)}
+                onClick={() => onNavigateToRoniCatalog?.(row.roni)}
               >
-                {row.api}
+                {row.roni}
               </Button>
             </Td>
             <Td style={{ verticalAlign: 'middle' }}>
@@ -97,7 +97,7 @@ function SelectedRowsTable({ rows, onRemoveRow, onNavigateToApiCatalog }) {
               <Tooltip content={BULK_REMOVE_FROM_BATCH_TOOLTIP}>
                 <Button
                   variant="plain"
-                  aria-label={`Remove ${row.api} from this batch`}
+                  aria-label={`Remove ${row.roni} from this batch`}
                   onClick={() => onRemoveRow(row.id)}
                 >
                   <TimesIcon />
@@ -136,7 +136,7 @@ function SelectedRowsTable({ rows, onRemoveRow, onNavigateToApiCatalog }) {
 /**
  * Bulk approve pending requests — opens from toolbar after multi-select.
  */
-export function BulkApproveApiKeysModal({ onClose, initialRows, onConfirm, onNavigateToApiCatalog }) {
+export function BulkApproveTokisModal({ onClose, initialRows, onConfirm, onNavigateToRoniCatalog }) {
   const [includedIds, setIncludedIds] = useState(() => new Set(initialRows.map((r) => r.id)));
   const [confirmed, setConfirmed] = useState(false);
 
@@ -179,7 +179,7 @@ export function BulkApproveApiKeysModal({ onClose, initialRows, onConfirm, onNav
         <SelectedRowsTable
           rows={rows}
           onRemoveRow={removeRow}
-          onNavigateToApiCatalog={onNavigateToApiCatalog}
+          onNavigateToRoniCatalog={onNavigateToRoniCatalog}
         />
         <div style={{ marginTop: 'var(--pf-t--global--spacer--sm)' }}>
           <Checkbox
@@ -212,7 +212,7 @@ export function BulkApproveApiKeysModal({ onClose, initialRows, onConfirm, onNav
 /**
  * Bulk reject pending requests — opens from toolbar after multi-select.
  */
-export function BulkRejectApiKeysModal({ onClose, initialRows, onConfirm, onNavigateToApiCatalog }) {
+export function BulkRejectTokisModal({ onClose, initialRows, onConfirm, onNavigateToRoniCatalog }) {
   const [includedIds, setIncludedIds] = useState(() => new Set(initialRows.map((r) => r.id)));
   const [confirmed, setConfirmed] = useState(false);
   const [reason, setReason] = useState('');
@@ -266,7 +266,7 @@ export function BulkRejectApiKeysModal({ onClose, initialRows, onConfirm, onNavi
         <SelectedRowsTable
           rows={rows}
           onRemoveRow={removeRow}
-          onNavigateToApiCatalog={onNavigateToApiCatalog}
+          onNavigateToRoniCatalog={onNavigateToRoniCatalog}
         />
         <Form
           id="bulk-reject-form"

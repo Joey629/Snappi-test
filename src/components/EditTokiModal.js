@@ -45,7 +45,7 @@ const EditTokiModal = ({ credential, isOpen, onClose, onSave }) => {
     return null;
   }
 
-  const { id, api } = credential;
+  const { id, roni } = credential;
 
   const selectedTierMeta = EDIT_MODAL_TIER_OPTIONS.find((o) => o.value === tier);
 
@@ -75,8 +75,8 @@ const EditTokiModal = ({ credential, isOpen, onClose, onSave }) => {
   );
 
   return (
-    <Modal title="Edit Toki" isOpen={isOpen} onClose={onClose} variant="small" aria-labelledby="edit-api-key-title">
-      <ModalHeader title="Edit Toki" labelId="edit-api-key-title" />
+    <Modal title="Edit Toki" isOpen={isOpen} onClose={onClose} variant="small" aria-labelledby="edit-toki-modal-title">
+      <ModalHeader title="Edit Toki" labelId="edit-toki-modal-title" />
       <ModalBody>
         <p style={{ marginBottom: 'var(--pf-t--global--spacer--md)', color: 'var(--pf-t--global--text--color--subtle)' }}>
           Update the Toki details such as change tiers or add more details.
@@ -88,25 +88,25 @@ const EditTokiModal = ({ credential, isOpen, onClose, onSave }) => {
           style={{ marginBottom: 'var(--pf-t--global--spacer--lg)' }}
         />
         <Form
-          id="edit-api-key-form"
+          id="edit-toki-form"
           onSubmit={(e) => {
             e.preventDefault();
             handleSave();
           }}
         >
-          <FormGroup role="group" label="Roni" fieldId="edit-api-name-readonly">
+          <FormGroup role="group" label="Roni" fieldId="edit-roni-readonly">
             <TextInput
-              id="edit-api-name-readonly"
-              value={api}
+              id="edit-roni-readonly"
+              value={roni}
               isReadOnly
               readOnlyVariant="default"
               aria-label="Roni (read only)"
             />
           </FormGroup>
-          <FormGroup role="group" label="Tier" isRequired fieldId="edit-api-key-tier">
+          <FormGroup role="group" label="Tier" isRequired fieldId="edit-toki-tier">
             <div style={{ width: '100%' }}>
               <Select
-                id="edit-api-key-tier"
+                id="edit-toki-tier"
                 isOpen={tierSelectOpen}
                 selected={tier || undefined}
                 onSelect={handleTierSelect}
@@ -117,7 +117,7 @@ const EditTokiModal = ({ credential, isOpen, onClose, onSave }) => {
                     onClick={() => setTierSelectOpen((prev) => !prev)}
                     isExpanded={tierSelectOpen}
                     variant="default"
-                    id="edit-api-key-tier-toggle"
+                    id="edit-toki-tier-toggle"
                     aria-label="Tier"
                     isFullWidth
                     isPlaceholder={!tier}
@@ -162,18 +162,18 @@ const EditTokiModal = ({ credential, isOpen, onClose, onSave }) => {
               </Select>
             </div>
           </FormGroup>
-          <FormGroup role="group" label="Toki name" isRequired fieldId="edit-api-key-name">
+          <FormGroup role="group" label="Toki name" isRequired fieldId="edit-toki-name">
             <TextInput
-              id="edit-api-key-name"
+              id="edit-toki-name"
               value={name}
               onChange={(_e, v) => setName(v)}
               aria-label="Toki name"
               placeholder="Name of this Toki"
             />
           </FormGroup>
-          <FormGroup role="group" label="Use case" fieldId="edit-api-key-use-case">
+          <FormGroup role="group" label="Use case" fieldId="edit-toki-use-case">
             <TextArea
-              id="edit-api-key-use-case"
+              id="edit-toki-use-case"
               value={useCase}
               onChange={(_e, v) => setUseCase(v)}
               aria-label="Use case"
@@ -186,7 +186,7 @@ const EditTokiModal = ({ credential, isOpen, onClose, onSave }) => {
         </Form>
       </ModalBody>
       <ModalFooter>
-        <Button key="save" variant="primary" type="submit" form="edit-api-key-form">
+        <Button key="save" variant="primary" type="submit" form="edit-toki-form">
           Save
         </Button>
         <Button key="cancel" variant="link" onClick={onClose}>

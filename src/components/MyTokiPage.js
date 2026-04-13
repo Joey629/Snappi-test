@@ -22,12 +22,12 @@ import {
   Popover
 } from '@patternfly/react-core';
 import { TIER_TOOLTIPS, TIER_LIMIT, CREDENTIAL_TIER_OPTIONS } from '../data/apiCredentialsModel';
-import { renderApiKeyField } from './apiKeyFieldDisplay';
+import { renderTokiSecretField } from './apiKeyFieldDisplay';
 import {
-  getApiKeyNameTableDisplay,
+  getTokiNameTableDisplay,
   TruncatedTableLink,
   TruncatedTableText
-} from './ApiKeyNameText';
+} from './TokiNameText';
 import {
   TierSortableColumnHeader,
   TIER_TABLE_COLUMN_STYLE
@@ -62,22 +62,22 @@ const STATUS_RANK = { Active: 3, Pending: 2, Rejected: 1 };
 const REJECTION_REASON_FALLBACK =
   'Rejection detail is not shown in this external demo view.';
 
-function apiKeyColumnRank(row, revealedKeyIds) {
-  if (row.status === 'Active' && row.apiKeyState === 'masked') return 4;
-  if (row.status === 'Active' && (row.apiKeyState === 'viewed' || revealedKeyIds.has(row.id))) return 3;
-  if (row.apiKeyState === 'generating') return 2;
+function apiKeyColumnRank(row, revealedTokiIds) {
+  if (row.status === 'Active' && row.tokiRevealState === 'masked') return 4;
+  if (row.status === 'Active' && (row.tokiRevealState === 'viewed' || revealedTokiIds.has(row.id))) return 3;
+  if (row.tokiRevealState === 'generating') return 2;
   return 1;
 }
 
 const MyTokiPage = ({
-  onApiKeyNameClick,
-  revealedKeyIds,
+  onTokiNameClick,
+  revealedTokiIds,
   onOpenRevealModal,
   credentialsData,
   onOpenEdit,
   onOpenDelete,
-  onOpenRequestApiKey,
-  onNavigateToApiCatalog
+  onOpenRequestToki,
+  onNavigateToRoniCatalog
 }) => {
   const [projectOpen, setProjectOpen] = useState(false);
   const [statusFilterOpen, setStatusFilterOpen] = useState(false);
@@ -97,7 +97,7 @@ const MyTokiPage = ({
     setSortState({ index, direction, defaultDirection: 'desc' });
   };
 
-  const revealedSet = revealedKeyIds instanceof Set ? revealedKeyIds : new Set();
+  const revealedSet = revealedTokiIds instanceof Set ? revealedTokiIds : new Set();
 
   const filteredCredentials = credentialsData.filter((row) => {
     const matchesSearch =
@@ -105,7 +105,7 @@ const MyTokiPage = ({
       row.name.toLowerCase().includes(searchValue.toLowerCase()) ||
       row.status.toLowerCase().includes(searchValue.toLowerCase()) ||
       row.tier.toLowerCase().includes(searchValue.toLowerCase()) ||
-      row.api.toLowerCase().includes(searchValue.toLowerCase()) ||
+      row.roni.toLowerCase().includes(searchValue.toLowerCase()) ||
       (row.user || '').toLowerCase().includes(searchValue.toLowerCase());
     const matchesStatus = statusFilters.length === 0 || statusFilters.includes(row.status);
     const matchesTier = tierFilters.length === 0 || tierFilters.includes(row.tier);
@@ -126,7 +126,7 @@ const MyTokiPage = ({
           cmp = (a.user || '').localeCompare(b.user || '', undefined, { sensitivity: 'base' });
           break;
         case 3:
-          cmp = (a.api || '').localeCompare(b.api || '', undefined, { sensitivity: 'base' });
+          cmp = (a.roni || '').localeCompare(b.roni || '', undefined, { sensitivity: 'base' });
           break;
         case 4:
           cmp = (STATUS_RANK[a.status] ?? 0) - (STATUS_RANK[b.status] ?? 0);
@@ -146,7 +146,7 @@ const MyTokiPage = ({
       return mult * cmp;
     });
     return list;
-  }, [filteredCredentials, sortState.index, sortState.direction, revealedKeyIds]);
+  }, [filteredCredentials, sortState.index, sortState.direction, revealedTokiIds]);
 
   const clearAllFilters = () => {
     setStatusFilters([]);
@@ -219,7 +219,7 @@ const MyTokiPage = ({
             isInline
             onClick={() => {
               hide();
-              onOpenRequestApiKey?.();
+              onOpenRequestToki?.();
             }}
           >
             Request a new Toki
@@ -270,10 +270,10 @@ const MyTokiPage = ({
   };
 
   const renderApiKeyNameCell = (row) => {
-    const { display, full, isTruncated } = getApiKeyNameTableDisplay(row.name);
+    const { display, full, isTruncated } = getTokiNameTableDisplay(row.name);
     const clickable =
       (row.status === 'Active' || row.status === 'Pending' || row.status === 'Rejected') &&
-      typeof onApiKeyNameClick === 'function';
+      typeof onTokiNameClick === 'function';
 
     const inner = clickable ? (
       <Button
@@ -281,7 +281,7 @@ const MyTokiPage = ({
         isInline
         onClick={(e) => {
           e.stopPropagation();
-          onApiKeyNameClick(row);
+          onTokiNameClick(row);
         }}
       >
         {display}
@@ -421,7 +421,7 @@ const MyTokiPage = ({
             </p>
           </FlexItem>
           <FlexItem>
-            <Button variant="primary" onClick={() => onOpenRequestApiKey?.()}>
+            <Button variant="primary" onClick={() => onOpenRequestToki?.()}>
               Request Toki
             </Button>
           </FlexItem>
@@ -582,11 +582,11 @@ const MyTokiPage = ({
                   </Td>
                   <Td style={{ verticalAlign: 'middle' }}>
                     <TruncatedTableLink
-                      text={row.api}
+                      text={row.roni}
                       href="#"
                       onClick={(e) => {
                         e.preventDefault();
-                        onNavigateToApiCatalog?.(row.api);
+                        onNavigateToRoniCatalog?.(row.roni);
                       }}
                     />
                   </Td>
@@ -601,11 +601,11 @@ const MyTokiPage = ({
                     </Tooltip>
                   </Td>
                   <Td style={{ verticalAlign: 'middle' }}>
-                    {renderApiKeyField({
+                    {renderTokiSecretField({
                       status: row.status,
                       rowId: row.id,
-                      apiKeyState: row.apiKeyState,
-                      revealedKeyIds: revealedSet,
+                      tokiRevealState: row.tokiRevealState,
+                      revealedTokiIds: revealedSet,
                       onOpenReveal: onOpenRevealModal,
                       interactive: true
                     })}

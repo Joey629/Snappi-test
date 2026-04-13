@@ -5,19 +5,19 @@ import { EyeIcon, EyeSlashIcon } from '@patternfly/react-icons';
 /**
  * Renders the Toki column / detail field to match My Toki table behavior.
  */
-export function renderApiKeyField({
+export function renderTokiSecretField({
   status,
   rowId,
-  apiKeyState,
-  revealedKeyIds,
+  tokiRevealState,
+  revealedTokiIds,
   onOpenReveal,
   interactive = true
 }) {
   if (status !== 'Active') {
     return <span>-</span>;
   }
-  const isRevealed = revealedKeyIds.has(rowId);
-  if (apiKeyState === 'viewed' || isRevealed) {
+  const isRevealed = revealedTokiIds.has(rowId);
+  if (tokiRevealState === 'viewed' || isRevealed) {
     const disabledColor = 'var(--pf-t--global--color--disabled--200)';
     return (
       <Tooltip content="The Toki has already been viewed and can not be retrieved again.">
@@ -36,7 +36,7 @@ export function renderApiKeyField({
       </Tooltip>
     );
   }
-  if (apiKeyState === 'masked') {
+  if (tokiRevealState === 'masked') {
     const inner = (
       <span
         role={interactive ? 'button' : undefined}
@@ -78,7 +78,7 @@ export function renderApiKeyField({
       </Tooltip>
     );
   }
-  if (apiKeyState === 'generating') {
+  if (tokiRevealState === 'generating') {
     return (
       <span>
         <Spinner size="sm" style={{ marginRight: '8px', verticalAlign: 'middle' }} />

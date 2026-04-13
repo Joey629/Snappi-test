@@ -37,8 +37,8 @@ import {
   AngleDownIcon
 } from '@patternfly/react-icons';
 import { TIER_TOOLTIPS, CREDENTIAL_TIER_OPTIONS, TIER_LIMIT } from '../data/apiCredentialsModel';
-import { renderApiKeyField } from './apiKeyFieldDisplay';
-import { getApiKeyNameTableDisplay } from './ApiKeyNameText';
+import { renderTokiSecretField } from './apiKeyFieldDisplay';
+import { getTokiNameTableDisplay } from './TokiNameText';
 import {
   TierSortableColumnHeader,
   TIER_TABLE_COLUMN_STYLE
@@ -47,9 +47,9 @@ import {
 const STATUS_RANK = { Active: 3, Pending: 2, Rejected: 1 };
 
 function apiKeyColumnRank(row, revealedSet) {
-  if (row.status === 'Active' && row.apiKeyState === 'masked') return 4;
-  if (row.status === 'Active' && (row.apiKeyState === 'viewed' || revealedSet.has(row.id))) return 3;
-  if (row.apiKeyState === 'generating') return 2;
+  if (row.status === 'Active' && row.tokiRevealState === 'masked') return 4;
+  if (row.status === 'Active' && (row.tokiRevealState === 'viewed' || revealedSet.has(row.id))) return 3;
+  if (row.tokiRevealState === 'generating') return 2;
   return 1;
 }
 
@@ -58,7 +58,7 @@ const linkStyle = { color: 'var(--pf-t--global--text--color--link--default)' };
 /**
  * Toki tab on Roni product details (toolbar + expandable sortable table).
  */
-const RoniTokiTabPanel = ({ rows, onOpenDelete, onOpenEdit, onApiKeyNameClick }) => {
+const RoniTokiTabPanel = ({ rows, onOpenDelete, onOpenEdit, onTokiNameClick }) => {
   const [statusFilterOpen, setStatusFilterOpen] = useState(false);
   const [tierFilterOpen, setTierFilterOpen] = useState(false);
   const [statusFilters, setStatusFilters] = useState([]);
@@ -153,12 +153,12 @@ const RoniTokiTabPanel = ({ rows, onOpenDelete, onOpenEdit, onApiKeyNameClick })
   };
 
   const renderNameCell = (row) => {
-    const { display, full, isTruncated } = getApiKeyNameTableDisplay(row.name);
+    const { display, full, isTruncated } = getTokiNameTableDisplay(row.name);
     const label = <span style={linkStyle}>{display}</span>;
-    const interactive = onApiKeyNameClick ? (
+    const interactive = onTokiNameClick ? (
       <button
         type="button"
-        onClick={() => onApiKeyNameClick(row)}
+        onClick={() => onTokiNameClick(row)}
         style={{
           background: 'none',
           border: 'none',
@@ -372,11 +372,11 @@ const RoniTokiTabPanel = ({ rows, onOpenDelete, onOpenEdit, onApiKeyNameClick })
                     </Tooltip>
                   </Td>
                   <Td style={{ verticalAlign: 'middle' }}>
-                    {renderApiKeyField({
+                    {renderTokiSecretField({
                       status: row.status,
                       rowId: row.id,
-                      apiKeyState: row.apiKeyState,
-                      revealedKeyIds: revealedSet,
+                      tokiRevealState: row.tokiRevealState,
+                      revealedTokiIds: revealedSet,
                       onOpenReveal: undefined,
                       interactive: false
                     })}

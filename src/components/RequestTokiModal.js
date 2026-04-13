@@ -30,10 +30,10 @@ import {
 import { CheckIcon, ExclamationCircleIcon } from '@patternfly/react-icons';
 import {
   EDIT_MODAL_TIER_OPTIONS,
-  REQUESTABLE_API_NAMES,
-  API_KEY_NAME_PATTERN,
-  API_KEY_NAME_FORMAT_ERROR,
-  API_KEY_NAME_DUPLICATE_ERROR
+  REQUESTABLE_RONI_NAMES,
+  TOKI_NAME_PATTERN,
+  TOKI_NAME_FORMAT_ERROR,
+  TOKI_NAME_DUPLICATE_ERROR
 } from '../data/apiCredentialsModel';
 import { QuestionCircleHelpTrigger } from './QuestionCircleHelpTrigger';
 
@@ -41,66 +41,66 @@ import { QuestionCircleHelpTrigger } from './QuestionCircleHelpTrigger';
  * Request a new Toki — same modal width as Edit Toki (`variant="small"`).
  * Tier stays disabled until a Roni is selected.
  */
-const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) => {
-  const [api, setApi] = useState('');
+const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingTokiNames = [] }) => {
+  const [roni, setRoni] = useState('');
   const [tier, setTier] = useState('');
   const [name, setName] = useState('');
   const [useCase, setUseCase] = useState('');
-  const [apiSelectOpen, setApiSelectOpen] = useState(false);
-  const [apiSearchQuery, setApiSearchQuery] = useState('');
+  const [roniSelectOpen, setRoniSelectOpen] = useState(false);
+  const [roniSearchQuery, setRoniSearchQuery] = useState('');
   const [tierSelectOpen, setTierSelectOpen] = useState(false);
 
-  const tierEnabled = Boolean(api);
+  const tierEnabled = Boolean(roni);
 
   useEffect(() => {
     if (isOpen) {
-      setApi('');
+      setRoni('');
       setTier('');
       setName('');
       setUseCase('');
-      setApiSelectOpen(false);
-      setApiSearchQuery('');
+      setRoniSelectOpen(false);
+      setRoniSearchQuery('');
       setTierSelectOpen(false);
     }
   }, [isOpen]);
 
-  const filteredApiNames = useMemo(() => {
-    const q = apiSearchQuery.trim().toLowerCase();
-    if (!q) return REQUESTABLE_API_NAMES;
-    return REQUESTABLE_API_NAMES.filter((n) => n.toLowerCase().includes(q));
-  }, [apiSearchQuery]);
+  const filteredRoniNames = useMemo(() => {
+    const q = roniSearchQuery.trim().toLowerCase();
+    if (!q) return REQUESTABLE_RONI_NAMES;
+    return REQUESTABLE_RONI_NAMES.filter((n) => n.toLowerCase().includes(q));
+  }, [roniSearchQuery]);
 
   const existingNamesLower = useMemo(
     () =>
       new Set(
-        existingKeyNames
+        existingTokiNames
           .map((n) => String(n ?? '').trim().toLowerCase())
           .filter((n) => n.length > 0)
       ),
-    [existingKeyNames]
+    [existingTokiNames]
   );
 
-  const trimmedKeyName = name.trim();
+  const trimmedTokiName = name.trim();
   /** @type {'format' | 'duplicate' | null} */
   const nameValidationError = useMemo(() => {
-    if (!trimmedKeyName) return null;
-    if (!API_KEY_NAME_PATTERN.test(trimmedKeyName)) return 'format';
-    if (existingNamesLower.has(trimmedKeyName.toLowerCase())) return 'duplicate';
+    if (!trimmedTokiName) return null;
+    if (!TOKI_NAME_PATTERN.test(trimmedTokiName)) return 'format';
+    if (existingNamesLower.has(trimmedTokiName.toLowerCase())) return 'duplicate';
     return null;
-  }, [trimmedKeyName, existingNamesLower]);
+  }, [trimmedTokiName, existingNamesLower]);
 
-  const handleApiSelect = (_event, selection) => {
-    setApi(selection);
+  const handleRoniSelect = (_event, selection) => {
+    setRoni(selection);
     setTier('');
-    setApiSelectOpen(false);
-    setApiSearchQuery('');
+    setRoniSelectOpen(false);
+    setRoniSearchQuery('');
     setTierSelectOpen(false);
   };
 
-  const handleApiDropdownOpenChange = (open) => {
-    setApiSelectOpen(open);
+  const handleRoniDropdownOpenChange = (open) => {
+    setRoniSelectOpen(open);
     if (!open) {
-      setApiSearchQuery('');
+      setRoniSearchQuery('');
     }
   };
 
@@ -110,15 +110,15 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
   };
 
   const handleRequest = () => {
-    if (!api || !tier) return;
+    if (!roni || !tier) return;
     const trimmedName = name.trim();
     if (trimmedName) {
-      if (!API_KEY_NAME_PATTERN.test(trimmedName)) return;
+      if (!TOKI_NAME_PATTERN.test(trimmedName)) return;
       if (existingNamesLower.has(trimmedName.toLowerCase())) return;
     }
     const trimmedUseCase = useCase.trim();
     onSubmit({
-      api,
+      roni,
       tier,
       name: trimmedName || undefined,
       useCase: trimmedUseCase
@@ -139,13 +139,13 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
     'Select...'
   );
 
-  const apiToggleDisplay = api || 'Select...';
+  const roniToggleDisplay = roni || 'Select...';
 
-  const canRequest = Boolean(api && tier && !nameValidationError);
+  const canRequest = Boolean(roni && tier && !nameValidationError);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} variant="small" aria-labelledby="request-api-key-title">
-      <ModalHeader title="Request Toki" labelId="request-api-key-title" />
+    <Modal isOpen={isOpen} onClose={onClose} variant="small" aria-labelledby="request-toki-modal-title">
+      <ModalHeader title="Request Toki" labelId="request-toki-modal-title" />
       <ModalBody>
         <Content
           component={ContentVariants.p}
@@ -154,35 +154,35 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
           Provide details to request a new Toki for accessing Roni.
         </Content>
         <Form
-          id="request-api-key-form"
+          id="request-toki-form"
           onSubmit={(e) => {
             e.preventDefault();
             handleRequest();
           }}
         >
-          <FormGroup role="group" label="Roni" isRequired fieldId="request-api-key-api">
+          <FormGroup role="group" label="Roni" isRequired fieldId="request-toki-roni">
             <div style={{ width: '100%' }}>
               <Dropdown
-                isOpen={apiSelectOpen}
-                onOpenChange={handleApiDropdownOpenChange}
+                isOpen={roniSelectOpen}
+                onOpenChange={handleRoniDropdownOpenChange}
                 onSelect={(_e, value) => {
                   if (value) {
-                    handleApiSelect(_e, value);
+                    handleRoniSelect(_e, value);
                   }
                 }}
                 toggle={(toggleRef) => (
                   <MenuToggle
                     ref={toggleRef}
-                    onClick={() => setApiSelectOpen((prev) => !prev)}
-                    isExpanded={apiSelectOpen}
+                    onClick={() => setRoniSelectOpen((prev) => !prev)}
+                    isExpanded={roniSelectOpen}
                     variant="default"
-                    id="request-api-key-api-toggle"
+                    id="request-toki-roni-toggle"
                     aria-label="Roni"
                     isFullWidth
-                    isPlaceholder={!api}
+                    isPlaceholder={!roni}
                   >
-                    {api ? (
-                      <Tooltip content={api}>
+                    {roni ? (
+                      <Tooltip content={roni}>
                         <span
                           tabIndex={0}
                           style={{
@@ -193,7 +193,7 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
                             display: 'block'
                           }}
                         >
-                          {apiToggleDisplay}
+                          {roniToggleDisplay}
                         </span>
                       </Tooltip>
                     ) : (
@@ -206,7 +206,7 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
                           display: 'block'
                         }}
                       >
-                        {apiToggleDisplay}
+                        {roniToggleDisplay}
                       </span>
                     )}
                   </MenuToggle>
@@ -223,18 +223,18 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
                 onMouseDown={(e) => e.stopPropagation()}
               >
                 <SearchInput
-                  id="request-api-key-api-search"
+                  id="request-toki-roni-search"
                   placeholder="Find by Roni"
-                  value={apiSearchQuery}
-                  onChange={(_e, v) => setApiSearchQuery(v)}
-                  onClear={() => setApiSearchQuery('')}
+                  value={roniSearchQuery}
+                  onChange={(_e, v) => setRoniSearchQuery(v)}
+                  onClear={() => setRoniSearchQuery('')}
                   aria-label="Find by Roni"
                   style={{ width: '100%' }}
                 />
               </div>
-              {filteredApiNames.length > 0 ? (
+              {filteredRoniNames.length > 0 ? (
                 <DropdownList>
-                  {filteredApiNames.map((n) => (
+                  {filteredRoniNames.map((n) => (
                     <DropdownItem key={n} value={n}>
                       {n}
                     </DropdownItem>
@@ -262,7 +262,7 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
               )}
               </Dropdown>
             </div>
-            {!api ? (
+            {!roni ? (
               <FormHelperText>
                 <HelperText>
                   <HelperTextItem>Select a Roni. Submit a separate request for each additional Roni.</HelperTextItem>
@@ -275,7 +275,7 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
             role="group"
             label="Tier"
             isRequired
-            fieldId="request-api-key-tier"
+            fieldId="request-toki-tier"
             labelHelp={
               <Popover
                 aria-label="Tier"
@@ -295,7 +295,7 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
           >
             <div style={{ width: '100%' }}>
               <Select
-                id="request-api-key-tier"
+                id="request-toki-tier"
                 isOpen={tierEnabled && tierSelectOpen}
                 selected={tierEnabled ? tier || undefined : undefined}
                 onSelect={handleTierSelect}
@@ -307,7 +307,7 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
                     onClick={() => tierEnabled && setTierSelectOpen((prev) => !prev)}
                     isExpanded={tierEnabled && tierSelectOpen}
                     variant="default"
-                    id="request-api-key-tier-toggle"
+                    id="request-toki-tier-toggle"
                     aria-label="Tier"
                     isFullWidth
                     isPlaceholder={!tierEnabled || !tier}
@@ -371,11 +371,11 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
           <FormGroup
             role="group"
             label="Toki name"
-            fieldId="request-api-key-name"
+            fieldId="request-toki-name"
             validated={nameValidationError ? 'error' : 'default'}
           >
             <TextInput
-              id="request-api-key-name"
+              id="request-toki-name"
               value={name}
               onChange={(_e, v) => setName(v)}
               aria-label="Toki name"
@@ -388,16 +388,16 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
                 <HelperText>
                   {nameValidationError === 'format' ? (
                     <HelperTextItem variant="error" icon={<ExclamationCircleIcon />}>
-                      {API_KEY_NAME_FORMAT_ERROR}
+                      {TOKI_NAME_FORMAT_ERROR}
                     </HelperTextItem>
                   ) : (
                     <HelperTextItem variant="error" icon={<ExclamationCircleIcon />}>
-                      {API_KEY_NAME_DUPLICATE_ERROR}
+                      {TOKI_NAME_DUPLICATE_ERROR}
                     </HelperTextItem>
                   )}
                 </HelperText>
               </FormHelperText>
-            ) : !trimmedKeyName ? (
+            ) : !trimmedTokiName ? (
               <FormHelperText>
                 <HelperText>
                   <HelperTextItem>
@@ -408,9 +408,9 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
             ) : null}
           </FormGroup>
 
-          <FormGroup role="group" label="Use case" fieldId="request-api-key-use-case">
+          <FormGroup role="group" label="Use case" fieldId="request-toki-use-case">
             <TextArea
-              id="request-api-key-use-case"
+              id="request-toki-use-case"
               value={useCase}
               onChange={(_e, v) => setUseCase(v)}
               aria-label="Use case"
@@ -429,7 +429,7 @@ const RequestTokiModal = ({ isOpen, onClose, onSubmit, existingKeyNames = [] }) 
         </Form>
       </ModalBody>
       <ModalFooter>
-        <Button key="request" variant="primary" type="submit" form="request-api-key-form" isDisabled={!canRequest}>
+        <Button key="request" variant="primary" type="submit" form="request-toki-form" isDisabled={!canRequest}>
           Request
         </Button>
         <Button key="cancel" variant="link" onClick={onClose}>

@@ -7,7 +7,7 @@ import TokiToastFrame from './TokiToastFrame';
  * Success notice after Delete Toki (PatternFly success alert).
  * Renders below masthead; auto-dismisses after PatternFly-style interval.
  */
-const TokiDeletedToast = ({ api, keyName, onClose }) => (
+const TokiDeletedToast = ({ roni, tokiName, onClose }) => (
   <TokiToastFrame aria-label="Toki deleted" onClose={onClose}>
     <Alert
       variant={AlertVariant.success}
@@ -19,11 +19,11 @@ const TokiDeletedToast = ({ api, keyName, onClose }) => (
     >
       <div style={{ marginBottom: 'var(--pf-t--global--spacer--xs)' }}>
         <span style={{ fontWeight: 'var(--pf-t--global--font--weight--body--bold)' }}>Roni: </span>
-        {api}
+        {roni}
       </div>
       <div>
         <span style={{ fontWeight: 'var(--pf-t--global--font--weight--body--bold)' }}>Toki name: </span>
-        {keyName}
+        {tokiName}
       </div>
     </Alert>
   </TokiToastFrame>

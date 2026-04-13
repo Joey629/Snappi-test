@@ -63,7 +63,7 @@ const CreateHTTPRoutePage = ({ onBack, onCancel }) => {
   // Parent References
   const [parentRefs, setParentRefs] = useState([
     {
-      name: 'Gateway example',
+      name: 'Ingress example',
       namespace: 'default',
       sectionName: '',
       port: ''
@@ -109,8 +109,8 @@ const CreateHTTPRoutePage = ({ onBack, onCancel }) => {
 
   // Gateway options
   const gatewayOptions = [
-    { value: 'Gateway example', label: 'Gateway example' },
-    { value: 'MCP demo gateway', label: 'MCP demo gateway' }
+    { value: 'Ingress example', label: 'Ingress example' },
+    { value: 'MCP demo ingress', label: 'MCP demo ingress' }
   ];
 
   // Service options

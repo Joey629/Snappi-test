@@ -16,7 +16,7 @@ import {
 } from '@patternfly/react-core';
 import {
   RocketIcon,
-  KeyIcon,
+  AddCircleOIcon,
   OutlinedClockIcon,
   ChartLineIcon,
   ArrowRightIcon
@@ -25,10 +25,10 @@ import { pf } from '../styles/pf6Tokens';
 
 const steps = [
   {
-    icon: KeyIcon,
+    icon: AddCircleOIcon,
     title: 'Request a Toki',
     body:
-      'Browse approved Ronis and request credentials for the APIs you need. Name your Toki and describe your use case.',
+      'Browse approved Ronis and request credentials for the services you need. Name your Toki and describe your use case.',
     action: 'onGoToMyToki',
     cta: 'Open My Toki'
   },
@@ -36,7 +36,7 @@ const steps = [
     icon: OutlinedClockIcon,
     title: 'Track approval',
     body:
-      'Follow Toki approval to see pending reviews and manage access for your team before keys are issued.',
+      'Follow Toki approval to see pending reviews and manage access for your team before Toki rows are issued.',
     action: 'onGoToTokiApproval',
     cta: 'Toki approval'
   },
@@ -44,7 +44,7 @@ const steps = [
     icon: ChartLineIcon,
     title: 'Watch traffic',
     body:
-      'Use Observability to explore request rates, latency, and health signals for your APIs in this demo.',
+      'Use Observability to explore request rates, latency, and health signals for your Ronis in this demo.',
     action: 'onGoToObservability',
     cta: 'Observability'
   }
@@ -80,7 +80,7 @@ const TotoPage = ({ onGoToMyToki, onGoToTokiApproval, onGoToObservability }) => 
                   component={ContentVariants.p}
                   style={{ marginTop: pf.space.sm, color: pf.color.textSubtle, maxWidth: '52rem' }}
                 >
-                  Get started with Toki: request API credentials, follow approvals, and explore how your traffic looks
+                  Get started with Toki: request access credentials, follow approvals, and explore how your traffic looks
                   in this developer portal demo.
                 </Content>
               </div>

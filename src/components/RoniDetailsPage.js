@@ -39,7 +39,7 @@ import {
   Td
 } from '@patternfly/react-table';
 import { getCatalogProductByName } from '../data/apiCatalogModel';
-import { buildCatalogDetailsApiKeysDemo } from '../data/apiCredentialsModel';
+import { buildCatalogDetailsTokiDemo } from '../data/apiCredentialsModel';
 import RoniTokiTabPanel from './RoniTokiTabPanel';
 
 function renderCatalogStatusLabel(status) {
@@ -222,7 +222,7 @@ const RoniDetailsPage = ({
   onOpenDelete,
   onOpenEdit,
   /** Open Toki detail (same app shell; breadcrumb handled in TokiDetailPage). */
-  onOpenApiKeyDetail,
+  onOpenTokiDetail,
   /** When true once after returning from Toki detail, select Toki tab. */
   resumeApiKeysTab,
   onResumeApiKeysTabConsumed
@@ -244,7 +244,7 @@ const RoniDetailsPage = ({
     if (Array.isArray(apiKeysRowsProp)) {
       return apiKeysRowsProp;
     }
-    return product ? buildCatalogDetailsApiKeysDemo(apiName) : [];
+    return product ? buildCatalogDetailsTokiDemo(apiName) : [];
   }, [apiKeysRowsProp, product, apiName]);
 
   /** Reset tab only when switching to a different Roni product (not on first mount — allows resume Toki tab). */
@@ -517,7 +517,7 @@ const RoniDetailsPage = ({
                 rows={catalogApiKeysRows}
                 onOpenDelete={onOpenDelete}
                 onOpenEdit={onOpenEdit}
-                onApiKeyNameClick={onOpenApiKeyDetail}
+                onTokiNameClick={onOpenTokiDetail}
               />
             )}
           </>

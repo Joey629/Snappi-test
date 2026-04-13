@@ -11,7 +11,7 @@ import TokiToastFrame from './TokiToastFrame';
 /**
  * Success notice after Request Toki (PatternFly success alert).
  */
-const RequestTokiSuccessToast = ({ api, keyName, onClose, onViewDetails }) => (
+const RequestTokiSuccessToast = ({ roni, tokiName, onClose, onViewDetails }) => (
   <TokiToastFrame aria-label="Toki request success" onClose={onClose}>
     <Alert
       variant={AlertVariant.success}
@@ -28,11 +28,11 @@ const RequestTokiSuccessToast = ({ api, keyName, onClose, onViewDetails }) => (
     >
       <div style={{ marginBottom: 'var(--pf-t--global--spacer--xs)' }}>
         <span style={{ fontWeight: 'var(--pf-t--global--font--weight--body--bold)' }}>Roni: </span>
-        {api}
+        {roni}
       </div>
       <div>
         <span style={{ fontWeight: 'var(--pf-t--global--font--weight--body--bold)' }}>Toki name: </span>
-        {keyName}
+        {tokiName}
       </div>
     </Alert>
   </TokiToastFrame>

@@ -13,7 +13,7 @@ import {
 import GatewayTable from './GatewayTable';
 
 const GatewaysPage = ({ onGatewayNameClick, onCreateGateway }) => {
-  const [activeTabKey, setActiveTabKey] = useState('all-gateways');
+  const [activeTabKey, setActiveTabKey] = useState('all-ingress');
 
   const handleTabClick = (event, tabIndex) => {
     setActiveTabKey(tabIndex);
@@ -23,7 +23,7 @@ const GatewaysPage = ({ onGatewayNameClick, onCreateGateway }) => {
     <>
       <PageSection variant="light">
         <Title headingLevel="h1" size="2xl">
-          Gateways
+          Ingress
         </Title>
       </PageSection>
       
@@ -33,16 +33,16 @@ const GatewaysPage = ({ onGatewayNameClick, onCreateGateway }) => {
           onSelect={handleTabClick}
           style={{ marginBottom: '24px' }}
         >
-          <Tab eventKey="all-gateways" title={<TabTitleText>All gateways</TabTitleText>} />
-          <Tab eventKey="api-gateways" title={<TabTitleText>API gateways</TabTitleText>} />
-          <Tab eventKey="ai-gateways" title={<TabTitleText>AI gateways</TabTitleText>} />
-          <Tab eventKey="mcp-gateways" title={<TabTitleText>MCP gateways</TabTitleText>} />
+          <Tab eventKey="all-ingress" title={<TabTitleText>All</TabTitleText>} />
+          <Tab eventKey="http-ingress" title={<TabTitleText>HTTP</TabTitleText>} />
+          <Tab eventKey="ai-ingress" title={<TabTitleText>AI</TabTitleText>} />
+          <Tab eventKey="mcp-ingress" title={<TabTitleText>MCP</TabTitleText>} />
         </Tabs>
         
         <Flex justifyContent={{ default: 'justifyContentFlexEnd' }} style={{ marginBottom: '16px' }}>
           <FlexItem>
             <Button variant="primary" onClick={onCreateGateway}>
-              Create Gateway
+              Create ingress
             </Button>
           </FlexItem>
         </Flex>

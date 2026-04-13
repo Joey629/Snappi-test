@@ -9,7 +9,7 @@ import { TimesIcon } from '@patternfly/react-icons';
 import TokiToastFrame from './TokiToastFrame';
 
 /** Info notice after Edit Toki (PatternFly info alert). */
-const TokiUpdatedToast = ({ api, keyName, updates, onClose, onViewDetails }) => (
+const TokiUpdatedToast = ({ roni, tokiName, updates, onClose, onViewDetails }) => (
   <TokiToastFrame aria-label="Toki updated" onClose={onClose}>
     <Alert
       variant={AlertVariant.info}
@@ -26,11 +26,11 @@ const TokiUpdatedToast = ({ api, keyName, updates, onClose, onViewDetails }) => 
     >
       <div style={{ marginBottom: 'var(--pf-t--global--spacer--xs)' }}>
         <span style={{ fontWeight: 'var(--pf-t--global--font--weight--body--bold)' }}>Roni: </span>
-        {api}
+        {roni}
       </div>
       <div style={{ marginBottom: 'var(--pf-t--global--spacer--xs)' }}>
         <span style={{ fontWeight: 'var(--pf-t--global--font--weight--body--bold)' }}>Toki name: </span>
-        {keyName}
+        {tokiName}
       </div>
       <div
         style={{

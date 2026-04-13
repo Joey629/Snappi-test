@@ -155,7 +155,7 @@ const LatencyBarsCard = () => (
     </CardHeader>
     <CardBody>
       <Content>
-        <small style={{ color: pf.color.textSubtle }}>Gateway round-trip · milliseconds (simulated)</small>
+        <small style={{ color: pf.color.textSubtle }}>Edge round-trip · milliseconds (simulated)</small>
       </Content>
       <div style={{ marginTop: pf.space.lg }}>
         {LATENCY_BARS.map((row) => (
@@ -306,7 +306,7 @@ const TrafficOutcomeCard = () => {
 };
 
 /**
- * Mock traffic Sankey: client channels → API gateway → HTTP outcomes.
+ * Mock traffic Sankey: client channels → edge router → HTTP outcomes.
  * Pure SVG; widths follow relative request share (demo).
  */
 const TrafficSankeyCard = () => {
@@ -371,7 +371,7 @@ const TrafficSankeyCard = () => {
       <CardBody>
         <Content>
           <small style={{ color: pf.color.textSubtle }}>
-            Relative request volume from client channels, through the API gateway, to HTTP outcomes (simulated).
+            Relative request volume from client channels, through the edge router, to HTTP outcomes (simulated).
           </small>
         </Content>
         <svg
@@ -380,9 +380,9 @@ const TrafficSankeyCard = () => {
           viewBox={`0 0 ${w} ${h}`}
           style={{ marginTop: pf.space.md, display: 'block', maxWidth: '100%' }}
           role="img"
-          aria-label="Sankey diagram of traffic from Mobile, Web, and Partner through gateway to 2xx, 4xx, and 5xx responses"
+          aria-label="Sankey diagram of traffic from Mobile, Web, and Partner through edge router to 2xx, 4xx, and 5xx responses"
         >
-          {/* Gateway column */}
+          {/* Edge column */}
           <rect
             x={xG0}
             y={padY}
@@ -399,7 +399,7 @@ const TrafficSankeyCard = () => {
             dominantBaseline="middle"
             style={{ fill: pf.color.textSubtle, fontSize: 11, fontWeight: 600 }}
           >
-            Gateway
+            Edge
           </text>
 
           {/* Left nodes */}
@@ -429,7 +429,7 @@ const TrafficSankeyCard = () => {
             />
           ))}
 
-          {/* L → gateway */}
+          {/* L → edge */}
           {leftSegs.map((s) => (
             <path
               key={`lg-${s.id}`}
@@ -440,7 +440,7 @@ const TrafficSankeyCard = () => {
             />
           ))}
 
-          {/* Gateway → outcomes */}
+          {/* Edge → outcomes */}
           {rightSegs.map((s) => (
             <path
               key={`gr-${s.id}`}
@@ -528,7 +528,7 @@ const ObservabilityPage = () => {
             maxWidth: 'min(100%, 40rem)'
           }}
         >
-          Simulated metrics and charts for API traffic health. Layout follows PatternFly cards and design tokens
+          Simulated metrics and charts for service traffic health. Layout follows PatternFly cards and design tokens
           (<code style={{ fontSize: pf.font.bodySm }}>pf6Tokens</code>), consistent with the developer portal
           prototype.
         </p>

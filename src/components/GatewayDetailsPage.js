@@ -120,7 +120,7 @@ const GatewayDetailsPage = ({ gatewayName = 'example', onBack, onCreateHTTPRoute
   };
 
   // Check if this is MCP demo gateway to show MCP-specific tabs
-  const isMCPDemoGateway = gatewayName === 'MCP demo gateway';
+  const isMCPDemoGateway = gatewayName === 'MCP demo ingress';
 
   const renderDetailsTab = () => (
     <div>
@@ -839,7 +839,7 @@ status:
         ];
       }
       
-      if (name === 'MCP demo gateway') {
+      if (name === 'MCP demo ingress') {
         return [
           {
             name: 'mcp-demo-auth',
@@ -2134,7 +2134,7 @@ status:
 
     // Mock data for connections - directly connected to gateway
     const connections = {
-      'Gateway example': {
+      'Ingress example': {
         routes: [
           {
             name: 'example-route',
@@ -2194,7 +2194,7 @@ status:
           }
         ]
       },
-      'MCP demo gateway': {
+      'MCP demo ingress': {
         routes: [
           {
             name: 'mcp-api-route',

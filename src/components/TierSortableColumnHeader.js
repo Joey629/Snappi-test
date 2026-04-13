@@ -59,7 +59,7 @@ export function TierSortableColumnHeader({ columnIndex, sortBy, onSort }) {
           showClose
           closeBtnAriaLabel="Close"
           position="top"
-          aria-label="API product limit tiers"
+          aria-label="Roni product limit tiers"
           bodyContent={TIER_POPOVER_BODY}
         >
           <QuestionCircleHelpTrigger aria-label="More information about Tier" />

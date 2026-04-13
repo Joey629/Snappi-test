@@ -67,11 +67,11 @@ const App = () => {
   const [mcpServerPageType, setMcpServerPageType] = useState(null); // 'template', 'config', 'discovery'
   const [mcpServerAction, setMcpServerAction] = useState(null); // 'test-connection', 'view-logs'
   const [selectedMCPServer, setSelectedMCPServer] = useState(null);
-  const [selectedApiDetails, setSelectedApiDetails] = useState(null); // Roni name when viewing product details from Toki approval / My Toki link
+  const [selectedRoniProduct, setSelectedRoniProduct] = useState(null); // Roni name when viewing product details from Toki approval / My Toki link
   /** Where Roni product details was opened from (drives Request Toki modal + toast routing). */
   const [productDetailSource, setProductDetailSource] = useState(null); // 'approval-list' | 'my-toki'
-  const [selectedApiKey, setSelectedApiKey] = useState(null); // credential row when opening API key details (Active / Pending / Rejected)
-  const [revealedKeyIds, setRevealedKeyIds] = useState(() => new Set());
+  const [selectedTokiRow, setSelectedTokiRow] = useState(null); // credential row when opening API key details (Active / Pending / Rejected)
+  const [revealedTokiIds, setRevealedTokiIds] = useState(() => new Set());
   const [revealModalRowId, setRevealModalRowId] = useState(null);
   const [credentialsList, setCredentialsList] = useState(() => buildCredentialsData());
   const credentialNamesForRequestModal = useMemo(
@@ -80,7 +80,7 @@ const App = () => {
   );
   const [editCredentialId, setEditCredentialId] = useState(null);
   const [deleteCredentialId, setDeleteCredentialId] = useState(null);
-  const [requestApiKeyOpen, setRequestApiKeyOpen] = useState(false);
+  const [requestTokiOpen, setRequestTokiOpen] = useState(false);
   const [requestKeySuccessToast, setRequestKeySuccessToast] = useState(null);
   const [editKeySuccessToast, setEditKeySuccessToast] = useState(null);
   const [deleteKeySuccessToast, setDeleteKeySuccessToast] = useState(null);
@@ -100,12 +100,12 @@ const App = () => {
   const deletingCredential = deleteCredentialId ? credentialsList.find((c) => c.id === deleteCredentialId) : null;
 
   const handleEditApiKeySave = (id, { name, tier, useCase }) => {
-    let apiName = '';
+    let roniName = '';
     let updatesSummary = '';
     setCredentialsList((prev) => {
       const prevRow = prev.find((r) => r.id === id);
       if (prevRow) {
-        apiName = prevRow.api;
+        roniName = prevRow.roni;
         const lines = [];
         if (prevRow.name !== name) lines.push(`Toki name updated to "${name}".`);
         if (prevRow.tier !== tier) lines.push(`Tier updated to ${tier}.`);
@@ -119,80 +119,80 @@ const App = () => {
       }
       return prev.map((r) => (r.id === id ? { ...r, name, tier, useCase, status: 'Pending' } : r));
     });
-    setSelectedApiKey((prev) =>
+    setSelectedTokiRow((prev) =>
       prev && prev.id === id ? { ...prev, name, tier, useCase, status: 'Pending' } : prev
     );
     setRequestKeySuccessToast(null);
     setDeleteKeySuccessToast(null);
     setEditKeySuccessToast({
-      api: apiName,
-      keyName: name,
+      roni: roniName,
+      tokiName: name,
       updates: updatesSummary,
       credentialId: id
     });
   };
 
-  const openRequestApiKeyModal = useCallback(() => {
+  const openRequestTokiModal = useCallback(() => {
     setRequestKeySuccessToast(null);
     setEditKeySuccessToast(null);
     setDeleteKeySuccessToast(null);
-    setRequestApiKeyOpen(true);
+    setRequestTokiOpen(true);
   }, []);
 
-  /** My API keys list — Request API key (clear modal source refs so success toast targets My API keys). */
+  /** My Toki list — Request Toki (clear modal source refs so success toast targets My Toki). */
   const openRequestFromMyKeysList = useCallback(() => {
     requestModalOpenedFromKeyDetailRef.current = false;
     requestModalFromCatalogKeyDetailRef.current = false;
     requestModalFromCatalogApiDetailsRef.current = false;
     requestModalFromApprovalRef.current = false;
-    openRequestApiKeyModal();
-  }, [openRequestApiKeyModal]);
+    openRequestTokiModal();
+  }, [openRequestTokiModal]);
 
-  /** From Rejected API key details (My API keys): open request modal on current page; inline success alert after submit. */
+  /** From rejected Toki details (My Toki): open request modal on current page; inline success alert after submit. */
   const openRequestModalFromKeyDetail = useCallback(() => {
     requestModalOpenedFromKeyDetailRef.current = true;
     requestModalFromCatalogKeyDetailRef.current = false;
     requestModalFromCatalogApiDetailsRef.current = false;
     requestModalFromApprovalRef.current = false;
-    openRequestApiKeyModal();
-  }, [openRequestApiKeyModal]);
+    openRequestTokiModal();
+  }, [openRequestTokiModal]);
 
-  /** From Rejected API key details (API catalog → API details → keys tab): same modal; toast + navigate to new key on View details. */
+  /** From rejected Toki in catalog context: toast + navigate on View details. */
   const openRequestModalFromCatalogKeyDetail = useCallback(() => {
     requestModalOpenedFromKeyDetailRef.current = true;
     requestModalFromCatalogKeyDetailRef.current = true;
     requestModalFromCatalogApiDetailsRef.current = false;
     requestModalFromApprovalRef.current = false;
-    openRequestApiKeyModal();
-  }, [openRequestApiKeyModal]);
+    openRequestTokiModal();
+  }, [openRequestTokiModal]);
 
-  /** From API catalog product details page (API keys tab / Request API key); View details opens new key under same API. */
+  /** From Roni product details (Toki tab / Request Toki); View details opens new row under same Roni. */
   const openRequestModalFromCatalogApiDetails = useCallback(() => {
     requestModalOpenedFromKeyDetailRef.current = false;
     requestModalFromCatalogKeyDetailRef.current = false;
     requestModalFromCatalogApiDetailsRef.current = true;
     requestModalFromApprovalRef.current = false;
-    openRequestApiKeyModal();
-  }, [openRequestApiKeyModal]);
+    openRequestTokiModal();
+  }, [openRequestTokiModal]);
 
-  /** From API key approval flow → API product details (Request API key). */
+  /** From Toki approval flow → Roni product details (Request Toki). */
   const openRequestModalFromApproval = useCallback(() => {
     requestModalOpenedFromKeyDetailRef.current = false;
     requestModalFromCatalogKeyDetailRef.current = false;
     requestModalFromCatalogApiDetailsRef.current = false;
     requestModalFromApprovalRef.current = true;
-    openRequestApiKeyModal();
-  }, [openRequestApiKeyModal]);
+    openRequestTokiModal();
+  }, [openRequestTokiModal]);
 
-  const closeRequestApiKeyModal = useCallback(() => {
+  const closeRequestTokiModal = useCallback(() => {
     requestModalOpenedFromKeyDetailRef.current = false;
     requestModalFromCatalogKeyDetailRef.current = false;
     requestModalFromCatalogApiDetailsRef.current = false;
     requestModalFromApprovalRef.current = false;
-    setRequestApiKeyOpen(false);
+    setRequestTokiOpen(false);
   }, []);
 
-  const handleRequestApiKeySubmit = ({ api: apiName, tier, name, useCase }) => {
+  const handleRequestTokiSubmit = ({ roni: roniName, tier, name, useCase }) => {
     const id = `cred-${Date.now()}`;
     let createdName = '';
     setCredentialsList((prev) => {
@@ -203,10 +203,10 @@ const App = () => {
           name: createdName,
           user: DEMO_TABLE_USER_NAMES[prev.length % DEMO_TABLE_USER_NAMES.length],
           owner: DEMO_CURRENT_USER_OWNER,
-          api: apiName,
+          roni: roniName,
           status: 'Pending',
           tier,
-          apiKeyState: 'empty',
+          tokiRevealState: 'empty',
           requestedTime: REQUESTED_TIME_DISPLAY,
           useCase: useCase || ''
         },
@@ -227,8 +227,8 @@ const App = () => {
       if (fromCatalogKeyDetail) {
         setKeyDetailRequestSuccessAlert(false);
         setRequestKeySuccessToast({
-          api: apiName,
-          keyName: createdName,
+          roni: roniName,
+          tokiName: createdName,
           credentialId: id,
           viewDetailsTarget: 'catalog'
         });
@@ -239,23 +239,23 @@ const App = () => {
     } else if (fromCatalogApiDetails) {
       setKeyDetailRequestSuccessAlert(false);
       setRequestKeySuccessToast({
-        api: apiName,
-        keyName: createdName,
+        roni: roniName,
+        tokiName: createdName,
         credentialId: id,
         viewDetailsTarget: 'catalog'
       });
     } else if (fromApprovalDetail) {
       setKeyDetailRequestSuccessAlert(false);
       setRequestKeySuccessToast({
-        api: apiName,
-        keyName: createdName,
+        roni: roniName,
+        tokiName: createdName,
         credentialId: id,
         viewDetailsTarget: 'approval'
       });
     } else {
       setRequestKeySuccessToast({
-        api: apiName,
-        keyName: createdName,
+        roni: roniName,
+        tokiName: createdName,
         credentialId: id,
         viewDetailsTarget: 'my-keys'
       });
@@ -272,31 +272,31 @@ const App = () => {
     setRequestKeySuccessToast(null);
     if (!row) return;
     if (target === 'approval') {
-      setActiveItem('api-key-approvals');
-      setSelectedApiDetails(row.api);
-      setSelectedApiKey(null);
+      setActiveItem('toki-approval');
+      setSelectedRoniProduct(row.roni);
+      setSelectedTokiRow(null);
       return;
     }
     const openKeyInApprovalContext =
       target === 'catalog' ||
       (target !== 'my-keys' &&
-        activeItem === 'api-key-approvals' &&
-        selectedApiDetails &&
-        row.api === selectedApiDetails);
+        activeItem === 'toki-approval' &&
+        selectedRoniProduct &&
+        row.roni === selectedRoniProduct);
     if (target === 'my-keys') {
-      setActiveItem('api-access');
-      setSelectedApiDetails(null);
-      setSelectedApiKey(row);
+      setActiveItem('my-toki');
+      setSelectedRoniProduct(null);
+      setSelectedTokiRow(row);
     } else if (openKeyInApprovalContext) {
-      setActiveItem('api-key-approvals');
-      setSelectedApiDetails(row.api);
-      setSelectedApiKey(row);
+      setActiveItem('toki-approval');
+      setSelectedRoniProduct(row.roni);
+      setSelectedTokiRow(row);
     } else {
-      setActiveItem('api-access');
-      setSelectedApiDetails(null);
-      setSelectedApiKey(row);
+      setActiveItem('my-toki');
+      setSelectedRoniProduct(null);
+      setSelectedTokiRow(row);
     }
-  }, [requestKeySuccessToast, credentialsList, activeItem, selectedApiDetails]);
+  }, [requestKeySuccessToast, credentialsList, activeItem, selectedRoniProduct]);
 
   const dismissEditKeyToast = useCallback(() => setEditKeySuccessToast(null), []);
 
@@ -306,13 +306,13 @@ const App = () => {
     const row = credentialsList.find((c) => c.id === id);
     setEditKeySuccessToast(null);
     if (!row) return;
-    setSelectedApiKey(row);
-    if (activeItem === 'api-key-approvals' && selectedApiDetails && row.api === selectedApiDetails) {
+    setSelectedTokiRow(row);
+    if (activeItem === 'toki-approval' && selectedRoniProduct && row.roni === selectedRoniProduct) {
       return;
     }
-    setActiveItem('api-access');
-    setSelectedApiDetails(null);
-  }, [editKeySuccessToast, credentialsList, activeItem, selectedApiDetails]);
+    setActiveItem('my-toki');
+    setSelectedRoniProduct(null);
+  }, [editKeySuccessToast, credentialsList, activeItem, selectedRoniProduct]);
 
   const dismissDeleteKeyToast = useCallback(() => setDeleteKeySuccessToast(null), []);
 
@@ -320,12 +320,12 @@ const App = () => {
 
   const handleDeleteApiKeyConfirm = (id) => {
     const row = credentialsList.find((c) => c.id === id);
-    const apiName = row?.api ?? '';
-    const keyName = row?.name ?? '';
+    const roniName = row?.roni ?? '';
+    const deletedTokiName = row?.name ?? '';
 
     setCredentialsList((prev) => prev.filter((r) => r.id !== id));
-    setSelectedApiKey((prev) => (prev?.id === id ? null : prev));
-    setRevealedKeyIds((prev) => {
+    setSelectedTokiRow((prev) => (prev?.id === id ? null : prev));
+    setRevealedTokiIds((prev) => {
       const next = new Set(prev);
       next.delete(id);
       return next;
@@ -336,31 +336,31 @@ const App = () => {
 
     setRequestKeySuccessToast(null);
     setEditKeySuccessToast(null);
-    setDeleteKeySuccessToast({ api: apiName, keyName });
+    setDeleteKeySuccessToast({ roni: roniName, tokiName: deletedTokiName });
   };
 
   /** Jump to Roni product details (Toki approval context) from My Toki. */
-  const navigateToApiCatalogDetail = (apiName) => {
-    setSelectedApiKey(null);
+  const navigateToRoniCatalogDetail = (roniName) => {
+    setSelectedTokiRow(null);
     setRevealModalRowId(null);
     setEditCredentialId(null);
     setDeleteCredentialId(null);
     setResumeApiDetailsKeysTab(false);
     setProductDetailSource('my-toki');
-    setSelectedApiDetails(apiName);
-    setActiveItem('api-key-approvals');
+    setSelectedRoniProduct(roniName);
+    setActiveItem('toki-approval');
   };
 
   /** From API key approval list into the same API product details (approval context). */
-  const navigateToApiCatalogFromApproval = useCallback((apiName) => {
-    setSelectedApiKey(null);
+  const navigateToRoniCatalogFromApproval = useCallback((roniName) => {
+    setSelectedTokiRow(null);
     setRevealModalRowId(null);
     setEditCredentialId(null);
     setDeleteCredentialId(null);
     setResumeApiDetailsKeysTab(false);
     setProductDetailSource('approval-list');
-    setSelectedApiDetails(apiName);
-    setActiveItem('api-key-approvals');
+    setSelectedRoniProduct(roniName);
+    setActiveItem('toki-approval');
   }, []);
 
   const onNavToggle = () => {
@@ -377,39 +377,39 @@ const App = () => {
 
   useEffect(() => {
     setKeyDetailRequestSuccessAlert(false);
-  }, [selectedApiKey?.id]);
+  }, [selectedTokiRow?.id]);
 
   const dismissKeyDetailRequestSuccessAlert = useCallback(() => setKeyDetailRequestSuccessAlert(false), []);
 
   useEffect(() => {
     if (!requestKeySuccessToast) return;
     const eligible =
-      (activeItem === 'api-access' && !selectedApiKey) ||
-      (activeItem === 'api-key-approvals' && selectedApiDetails);
+      (activeItem === 'my-toki' && !selectedTokiRow) ||
+      (activeItem === 'toki-approval' && selectedRoniProduct);
     if (!eligible) {
       setRequestKeySuccessToast(null);
     }
-  }, [activeItem, selectedApiDetails, selectedApiKey, requestKeySuccessToast]);
+  }, [activeItem, selectedRoniProduct, selectedTokiRow, requestKeySuccessToast]);
 
   useEffect(() => {
     if (!editKeySuccessToast) return;
     const eligible =
-      activeItem === 'api-access' ||
-      (activeItem === 'api-key-approvals' && selectedApiDetails);
+      activeItem === 'my-toki' ||
+      (activeItem === 'toki-approval' && selectedRoniProduct);
     if (!eligible) {
       setEditKeySuccessToast(null);
     }
-  }, [activeItem, selectedApiDetails, editKeySuccessToast]);
+  }, [activeItem, selectedRoniProduct, editKeySuccessToast]);
 
   useEffect(() => {
     if (!deleteKeySuccessToast) return;
     const eligible =
-      activeItem === 'api-access' ||
-      (activeItem === 'api-key-approvals' && selectedApiDetails);
+      activeItem === 'my-toki' ||
+      (activeItem === 'toki-approval' && selectedRoniProduct);
     if (!eligible) {
       setDeleteKeySuccessToast(null);
     }
-  }, [activeItem, selectedApiDetails, deleteKeySuccessToast]);
+  }, [activeItem, selectedRoniProduct, deleteKeySuccessToast]);
 
   const handleGatewayNameClick = (gatewayName) => {
     setSelectedGateway(gatewayName);
@@ -537,29 +537,29 @@ const App = () => {
           isActive={activeItem === 'toto'}
           onClick={() => {
             setActiveItem('toto');
-            setSelectedApiKey(null);
-            setSelectedApiDetails(null);
+            setSelectedTokiRow(null);
+            setSelectedRoniProduct(null);
             setProductDetailSource(null);
           }}
         >
           Toto
         </NavItem>
         <NavItem
-          itemId="api-access"
-          isActive={activeItem === 'api-access'}
+          itemId="my-toki"
+          isActive={activeItem === 'my-toki'}
           onClick={() => {
-            setActiveItem('api-access');
-            setSelectedApiKey(null);
+            setActiveItem('my-toki');
+            setSelectedTokiRow(null);
           }}
         >
             My Toki
         </NavItem>
         <NavItem
-          itemId="api-key-approvals"
-          isActive={activeItem === 'api-key-approvals'}
+          itemId="toki-approval"
+          isActive={activeItem === 'toki-approval'}
           onClick={() => {
-            setActiveItem('api-key-approvals');
-            setSelectedApiDetails(null);
+            setActiveItem('toki-approval');
+            setSelectedRoniProduct(null);
           }}
         >
             Toki approval
@@ -634,14 +634,14 @@ const App = () => {
         return (
           <TotoPage
             onGoToMyToki={() => {
-              setSelectedApiDetails(null);
+              setSelectedRoniProduct(null);
               setProductDetailSource(null);
-              setActiveItem('api-access');
+              setActiveItem('my-toki');
             }}
             onGoToTokiApproval={() => {
-              setSelectedApiDetails(null);
+              setSelectedRoniProduct(null);
               setProductDetailSource(null);
-              setActiveItem('api-key-approvals');
+              setActiveItem('toki-approval');
             }}
             onGoToObservability={() => setActiveItem('observability')}
           />
@@ -652,29 +652,29 @@ const App = () => {
         return <GatewaysPage onGatewayNameClick={handleGatewayNameClick} onCreateGateway={handleCreateGateway} />;
       case 'routes':
         return <RoutesPage onCreateHTTPRoute={handleCreateHTTPRouteFromRoutes} />;
-      case 'api-key-approvals':
-        if (selectedApiDetails) {
-          if (selectedApiKey && selectedApiKey.api === selectedApiDetails) {
+      case 'toki-approval':
+        if (selectedRoniProduct) {
+          if (selectedTokiRow && selectedTokiRow.roni === selectedRoniProduct) {
             return (
               <TokiDetailPage
-                credential={selectedApiKey}
-                breadcrumbSource="api-catalog"
-                catalogApiName={selectedApiDetails}
-                onNavigateToApiCatalog={() => {
-                  setSelectedApiKey(null);
-                  setSelectedApiDetails(null);
+                credential={selectedTokiRow}
+                breadcrumbSource="roni-catalog"
+                catalogRoniName={selectedRoniProduct}
+                onNavigateToRoniCatalog={() => {
+                  setSelectedTokiRow(null);
+                  setSelectedRoniProduct(null);
                   setProductDetailSource(null);
                   setResumeApiDetailsKeysTab(false);
                 }}
-                onNavigateToParentApi={() => {
-                  setSelectedApiKey(null);
+                onNavigateToParentRoni={() => {
+                  setSelectedTokiRow(null);
                   setResumeApiDetailsKeysTab(true);
                 }}
-                revealedKeyIds={revealedKeyIds}
+                revealedTokiIds={revealedTokiIds}
                 onOpenRevealModal={setRevealModalRowId}
                 onOpenEdit={(row) => setEditCredentialId(row.id)}
                 onOpenDelete={(row) => setDeleteCredentialId(row.id)}
-                onRequestNewApiKey={openRequestModalFromCatalogKeyDetail}
+                onRequestAnotherToki={openRequestModalFromCatalogKeyDetail}
                 requestSubmitSuccessAlert={keyDetailRequestSuccessAlert}
                 onDismissRequestSubmitSuccessAlert={dismissKeyDetailRequestSuccessAlert}
               />
@@ -682,9 +682,9 @@ const App = () => {
           }
           return (
             <RoniDetailsPage
-              apiName={selectedApiDetails}
+              roniName={selectedRoniProduct}
               onBack={() => {
-                setSelectedApiDetails(null);
+                setSelectedRoniProduct(null);
                 setProductDetailSource(null);
                 setResumeApiDetailsKeysTab(false);
               }}
@@ -694,30 +694,30 @@ const App = () => {
                   ? openRequestModalFromCatalogApiDetails
                   : openRequestModalFromApproval
               }
-              apiKeysRows={credentialsList.filter((c) => c.api === selectedApiDetails)}
+              apiKeysRows={credentialsList.filter((c) => c.roni === selectedRoniProduct)}
               onOpenEdit={(row) => setEditCredentialId(row.id)}
               onOpenDelete={(row) => setDeleteCredentialId(row.id)}
-              onOpenApiKeyDetail={(row) => {
+              onOpenTokiDetail={(row) => {
                 setResumeApiDetailsKeysTab(true);
-                setSelectedApiKey(row);
+                setSelectedTokiRow(row);
               }}
               resumeApiKeysTab={resumeApiDetailsKeysTab}
               onResumeApiKeysTabConsumed={consumeResumeApiDetailsKeysTab}
             />
           );
         }
-        return <TokiApprovalPage onNavigateToApiCatalog={navigateToApiCatalogFromApproval} />;
-      case 'api-access':
-        if (selectedApiKey) {
+        return <TokiApprovalPage onNavigateToRoniCatalog={navigateToRoniCatalogFromApproval} />;
+      case 'my-toki':
+        if (selectedTokiRow) {
         return (
           <TokiDetailPage
-              credential={selectedApiKey}
-              onBack={() => setSelectedApiKey(null)}
-              revealedKeyIds={revealedKeyIds}
+              credential={selectedTokiRow}
+              onBack={() => setSelectedTokiRow(null)}
+              revealedTokiIds={revealedTokiIds}
               onOpenRevealModal={setRevealModalRowId}
               onOpenEdit={(row) => setEditCredentialId(row.id)}
               onOpenDelete={(row) => setDeleteCredentialId(row.id)}
-              onRequestNewApiKey={openRequestModalFromKeyDetail}
+              onRequestAnotherToki={openRequestModalFromKeyDetail}
               requestSubmitSuccessAlert={keyDetailRequestSuccessAlert}
               onDismissRequestSubmitSuccessAlert={dismissKeyDetailRequestSuccessAlert}
             />
@@ -726,36 +726,36 @@ const App = () => {
         return (
           <MyTokiPage
             credentialsData={credentialsList}
-            onApiKeyNameClick={setSelectedApiKey}
-            revealedKeyIds={revealedKeyIds}
+            onTokiNameClick={setSelectedTokiRow}
+            revealedTokiIds={revealedTokiIds}
             onOpenRevealModal={setRevealModalRowId}
             onOpenEdit={(row) => setEditCredentialId(row.id)}
             onOpenDelete={(row) => setDeleteCredentialId(row.id)}
-            onOpenRequestApiKey={openRequestFromMyKeysList}
-            onNavigateToApiCatalog={navigateToApiCatalogDetail}
+            onOpenRequestToki={openRequestFromMyKeysList}
+            onNavigateToRoniCatalog={navigateToRoniCatalogDetail}
           />
         );
       default:
-        return <TokiApprovalPage onNavigateToApiCatalog={navigateToApiCatalogFromApproval} />;
+        return <TokiApprovalPage onNavigateToRoniCatalog={navigateToRoniCatalogFromApproval} />;
     }
   };
 
   const showRequestKeySuccessToast = Boolean(
     requestKeySuccessToast &&
-      ((activeItem === 'api-access' && !selectedApiKey) ||
-        (activeItem === 'api-key-approvals' && selectedApiDetails))
+      ((activeItem === 'my-toki' && !selectedTokiRow) ||
+        (activeItem === 'toki-approval' && selectedRoniProduct))
   );
 
   const showEditKeySuccessToast = Boolean(
     editKeySuccessToast &&
-      (activeItem === 'api-access' ||
-        (activeItem === 'api-key-approvals' && selectedApiDetails))
+      (activeItem === 'my-toki' ||
+        (activeItem === 'toki-approval' && selectedRoniProduct))
   );
 
   const showDeleteKeySuccessToast = Boolean(
     deleteKeySuccessToast &&
-      (activeItem === 'api-access' ||
-        (activeItem === 'api-key-approvals' && selectedApiDetails))
+      (activeItem === 'my-toki' ||
+        (activeItem === 'toki-approval' && selectedRoniProduct))
   );
 
   return (
@@ -763,16 +763,16 @@ const App = () => {
       {renderContent()}
       {showRequestKeySuccessToast && requestKeySuccessToast && (
         <RequestTokiSuccessToast
-          api={requestKeySuccessToast.api}
-          keyName={requestKeySuccessToast.keyName}
+          roni={requestKeySuccessToast.roni}
+          tokiName={requestKeySuccessToast.tokiName}
           onClose={dismissRequestKeyToast}
           onViewDetails={handleRequestSuccessViewDetails}
         />
       )}
       {showEditKeySuccessToast && editKeySuccessToast && (
         <TokiUpdatedToast
-          api={editKeySuccessToast.api}
-          keyName={editKeySuccessToast.keyName}
+          roni={editKeySuccessToast.roni}
+          tokiName={editKeySuccessToast.tokiName}
           updates={editKeySuccessToast.updates}
           onClose={dismissEditKeyToast}
           onViewDetails={handleEditSuccessViewDetails}
@@ -780,15 +780,15 @@ const App = () => {
       )}
       {showDeleteKeySuccessToast && deleteKeySuccessToast && (
         <TokiDeletedToast
-          api={deleteKeySuccessToast.api}
-          keyName={deleteKeySuccessToast.keyName}
+          roni={deleteKeySuccessToast.roni}
+          tokiName={deleteKeySuccessToast.tokiName}
           onClose={dismissDeleteKeyToast}
         />
       )}
       <RevealTokiModal
         rowId={revealModalRowId}
         onClose={() => setRevealModalRowId(null)}
-        onRevealed={(id) => setRevealedKeyIds((prev) => new Set(prev).add(id))}
+        onRevealed={(id) => setRevealedTokiIds((prev) => new Set(prev).add(id))}
       />
       <EditTokiModal
         credential={editingCredential}
@@ -803,10 +803,10 @@ const App = () => {
         onConfirm={handleDeleteApiKeyConfirm}
       />
       <RequestTokiModal
-        isOpen={requestApiKeyOpen}
-        onClose={closeRequestApiKeyModal}
-        onSubmit={handleRequestApiKeySubmit}
-        existingKeyNames={credentialNamesForRequestModal}
+        isOpen={requestTokiOpen}
+        onClose={closeRequestTokiModal}
+        onSubmit={handleRequestTokiSubmit}
+        existingTokiNames={credentialNamesForRequestModal}
       />
     </Page>
   );

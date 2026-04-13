@@ -1,10 +1,10 @@
 /**
- * Single source of truth for API catalog table, API details, and credential `api` field.
+ * Single source of truth for Roni catalog table, product details, and credential `roni` field.
  * Product copy uses generic demo-safe placeholders for external presentations.
  */
 
 /**
- * @typedef {object} ApiCatalogProduct
+ * @typedef {object} RoniCatalogProduct
  * @property {string} name
  * @property {string} productDisplayName
  * @property {string} version
@@ -22,11 +22,11 @@
  * @property {string} [slug]
  */
 
-const DESC = 'Illustrative API description for demonstration.';
+const DESC = 'Illustrative product description for demonstration.';
 
 function demoProduct(i, slug) {
   const letter = String.fromCharCode(65 + (i % 6));
-  const name = `Sample API ${letter}`;
+  const name = `Sample Roni ${letter}`;
   return {
     name,
     productDisplayName: `${name} (demo)`,
@@ -37,7 +37,7 @@ function demoProduct(i, slug) {
     description: DESC,
     tag: 'Demo',
     created: 'Jan 24, 2026 10:15',
-    baseUrl: `https://api.example.com/${slug}`,
+    baseUrl: `https://svc.example.com/${slug}`,
     specUrl: `https://specs.example.com/${slug}/openapi.json`,
     docUrl: `https://docs.example.com/${slug}`,
     approval: 'Manual approval (demo)',
@@ -50,8 +50,8 @@ function demoProduct(i, slug) {
   };
 }
 
-/** @type {ApiCatalogProduct[]} */
-export const API_CATALOG_PRODUCTS = [
+/** @type {RoniCatalogProduct[]} */
+export const RONI_CATALOG_PRODUCTS = [
   demoProduct(0, 'sample-a'),
   demoProduct(1, 'sample-b'),
   demoProduct(2, 'sample-c'),
@@ -60,16 +60,16 @@ export const API_CATALOG_PRODUCTS = [
   demoProduct(5, 'sample-f')
 ];
 
-/** Ordered names — use for credential `api` field (same order as products). */
-export const CATALOG_PRODUCT_NAMES = API_CATALOG_PRODUCTS.map((p) => p.name);
+/** Ordered names — use for credential `roni` field (same order as products). */
+export const CATALOG_PRODUCT_NAMES = RONI_CATALOG_PRODUCTS.map((p) => p.name);
 
 export function getCatalogProductByName(name) {
-  return API_CATALOG_PRODUCTS.find((p) => p.name === name) || null;
+  return RONI_CATALOG_PRODUCTS.find((p) => p.name === name) || null;
 }
 
-/** Rows for API catalog table (legacy portal list; model still used by API details). */
+/** Rows for Roni catalog table (legacy portal list; model still used by product details). */
 export function getCatalogTableRows() {
-  return API_CATALOG_PRODUCTS.map((p, i) => ({
+  return RONI_CATALOG_PRODUCTS.map((p, i) => ({
     id: `catalog-${i}`,
     name: p.name,
     version: p.version,

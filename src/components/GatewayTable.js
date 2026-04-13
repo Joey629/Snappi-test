@@ -38,9 +38,9 @@ const GatewayTable = ({ onGatewayNameClick, activeTabKey }) => {
   const [activeSortIndex, setActiveSortIndex] = useState(null);
   const [activeSortDirection, setActiveSortDirection] = useState(null);
 
-  const gatewayData = [
+  const ingressRows = [
     {
-      name: 'Gateway example',
+      name: 'Ingress example',
       namespace: 'default',
       status: 'Enforced',
       totalRequests: '-',
@@ -50,8 +50,8 @@ const GatewayTable = ({ onGatewayNameClick, activeTabKey }) => {
       type: 'ai'
     },
     {
-      name: 'MCP demo gateway',
-      namespace: 'api-gateway-dmtest1',
+      name: 'MCP demo ingress',
+      namespace: 'svc-ingress-dmtest1',
       status: 'Enforced',
       totalRequests: '2879',
       successfulRequests: '2879',
@@ -60,7 +60,7 @@ const GatewayTable = ({ onGatewayNameClick, activeTabKey }) => {
       type: 'mcp'
     },
     {
-      name: 'healthy-gateway',
+      name: 'healthy-ingress',
       namespace: 'toystore-orla',
       status: 'Enforced',
       totalRequests: '-',
@@ -70,7 +70,7 @@ const GatewayTable = ({ onGatewayNameClick, activeTabKey }) => {
       type: 'api'
     },
     {
-      name: 'healthy-gateway-2-electric-boogaloo',
+      name: 'healthy-ingress-2-electric-boogaloo',
       namespace: 'toystore-orla',
       status: 'Enforced',
       totalRequests: '-',
@@ -80,7 +80,7 @@ const GatewayTable = ({ onGatewayNameClick, activeTabKey }) => {
       type: 'api'
     },
     {
-      name: 'kserve-ingress-gateway',
+      name: 'kserve-ingress-edge',
       namespace: 'kserve',
       status: 'Enforced',
       totalRequests: '882',
@@ -91,7 +91,7 @@ const GatewayTable = ({ onGatewayNameClick, activeTabKey }) => {
     },
     {
       name: 'mcp-streamable',
-      namespace: 'mcp-gateway',
+      namespace: 'mcp-ingress',
       status: 'Enforced',
       totalRequests: '474',
       successfulRequests: '-',
@@ -100,7 +100,7 @@ const GatewayTable = ({ onGatewayNameClick, activeTabKey }) => {
       type: 'api'
     },
     {
-      name: 'unhealthy-gateway',
+      name: 'unhealthy-ingress',
       namespace: 'toystore-orla',
       status: 'Unknown',
       totalRequests: '-',
@@ -110,7 +110,7 @@ const GatewayTable = ({ onGatewayNameClick, activeTabKey }) => {
       type: 'api'
     },
     {
-      name: 'unhealthy-gateway-2-electric-boogaloo',
+      name: 'unhealthy-ingress-2-electric-boogaloo',
       namespace: 'toystore-orla',
       status: 'Unknown',
       totalRequests: '-',
@@ -135,28 +135,29 @@ const GatewayTable = ({ onGatewayNameClick, activeTabKey }) => {
     let filteredByTab = [];
     
     switch (activeTabKey) {
-      case 'all-gateways':
-        filteredByTab = gatewayData;
+      case 'all-ingress':
+        filteredByTab = ingressRows;
         break;
-      case 'api-gateways':
-        filteredByTab = gatewayData.filter(gateway => gateway.type === 'api');
+      case 'http-ingress':
+        filteredByTab = ingressRows.filter((row) => row.type === 'api');
         break;
-      case 'ai-gateways':
-        filteredByTab = gatewayData.filter(gateway => gateway.type === 'ai');
+      case 'ai-ingress':
+        filteredByTab = ingressRows.filter((row) => row.type === 'ai');
         break;
-      case 'mcp-gateways':
-        filteredByTab = gatewayData.filter(gateway => gateway.type === 'mcp');
+      case 'mcp-ingress':
+        filteredByTab = ingressRows.filter((row) => row.type === 'mcp');
         break;
       default:
-        filteredByTab = gatewayData;
+        filteredByTab = ingressRows;
     }
     
     return filteredByTab;
   };
 
-  const filteredGateways = getFilteredByTab().filter(gateway =>
-    gateway.name.toLowerCase().includes(searchValue.toLowerCase()) ||
-    gateway.namespace.toLowerCase().includes(searchValue.toLowerCase())
+  const filteredIngressRows = getFilteredByTab().filter(
+    (row) =>
+      row.name.toLowerCase().includes(searchValue.toLowerCase()) ||
+      row.namespace.toLowerCase().includes(searchValue.toLowerCase())
   );
 
   const renderNamespace = (namespace) => {
@@ -247,7 +248,7 @@ const GatewayTable = ({ onGatewayNameClick, activeTabKey }) => {
         </Toolbar>
       </div>
 
-      <Table aria-label="Gateways table">
+      <Table aria-label="Ingress table">
         <Thead>
           <Tr>
             <Th sort={{
@@ -301,26 +302,26 @@ const GatewayTable = ({ onGatewayNameClick, activeTabKey }) => {
           </Tr>
         </Thead>
         <Tbody>
-          {filteredGateways.map((gateway, rowIndex) => (
+          {filteredIngressRows.map((row, rowIndex) => (
             <Tr key={rowIndex}>
               <Td>
                 <Icon style={{ marginRight: '8px', color: 'var(--pf-t--global--color--brand--200)' }}>
                   <CheckCircleIcon />
                 </Icon>
-                {(gateway.name === 'Gateway example' || gateway.name === 'MCP demo gateway') ? (
-                  <Button variant="link" isInline onClick={() => onGatewayNameClick(gateway.name)}>
-                    {gateway.name}
+                {(row.name === 'Ingress example' || row.name === 'MCP demo ingress') ? (
+                  <Button variant="link" isInline onClick={() => onGatewayNameClick(row.name)}>
+                    {row.name}
                   </Button>
                 ) : (
-                  <span>{gateway.name}</span>
+                  <span>{row.name}</span>
                 )}
               </Td>
-              <Td>{renderNamespace(gateway.namespace)}</Td>
-              <Td>{renderStatus(gateway.status)}</Td>
-              <Td>{gateway.totalRequests}</Td>
-              <Td>{gateway.successfulRequests}</Td>
-              <Td>{gateway.errorRate}</Td>
-              <Td>{renderErrorCodes(gateway.errorCodes)}</Td>
+              <Td>{renderNamespace(row.namespace)}</Td>
+              <Td>{renderStatus(row.status)}</Td>
+              <Td>{row.totalRequests}</Td>
+              <Td>{row.successfulRequests}</Td>
+              <Td>{row.errorRate}</Td>
+              <Td>{renderErrorCodes(row.errorCodes)}</Td>
               <Td>
                 <Dropdown
                   onSelect={() => {}}

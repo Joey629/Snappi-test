@@ -42,7 +42,7 @@ const steps = [
   },
   {
     icon: ChartLineIcon,
-    title: 'Watch traffic',
+    title: 'Example',
     body:
       'Use Observability to explore request rates, latency, and health signals for your APIs in this demo.',
     action: 'onGoToObservability',

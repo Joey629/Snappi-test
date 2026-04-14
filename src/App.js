@@ -208,7 +208,7 @@ const App = () => {
           tier,
           apiKeyState: 'empty',
           requestedTime: REQUESTED_TIME_DISPLAY,
-          useCase: useCase || ''
+          useCase: 'Use case'
         },
         ...prev
       ];

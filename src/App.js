@@ -148,6 +148,13 @@ const App = () => {
     openRequestApiKeyModal();
   }, [openRequestApiKeyModal]);
 
+  useEffect(() => {
+    window.openRequestFromMyKeysList = openRequestFromMyKeysList;
+    return () => {
+      delete window.openRequestFromMyKeysList;
+    };
+  }, [openRequestFromMyKeysList]);
+
   /** From Rejected API key details (My API keys): open request modal on current page; inline success alert after submit. */
   const openRequestModalFromKeyDetail = useCallback(() => {
     requestModalOpenedFromKeyDetailRef.current = true;

@@ -42,7 +42,7 @@ const steps = [
   },
   {
     icon: ChartLineIcon,
-    title: 'Watch traffic',
+    title: 'Example',
     body:
       'Use Observability to explore request rates, latency, and health signals for your APIs in this demo.',
     action: 'onGoToObservability',
@@ -88,8 +88,8 @@ const TotoPage = ({ onGoToMyToki, onGoToTokiApproval, onGoToObservability }) => 
           </StackItem>
           <StackItem>
             <Flex gap={{ default: 'gapMd' }} flexWrap={{ default: 'wrap' }}>
-              <Button variant="primary" icon={<ArrowRightIcon />} iconPosition="right" onClick={onGoToMyToki}>
-                Go to My Toki
+              <Button variant="primary" icon={<ArrowRightIcon />} iconPosition="right" onClick={window.openRequestFromMyKeysList}>
+                Request toki
               </Button>
               <Button variant="secondary" onClick={onGoToTokiApproval}>
                 Toki approval
@@ -163,7 +163,45 @@ const TotoPage = ({ onGoToMyToki, onGoToTokiApproval, onGoToObservability }) => 
           </StackItem>
         </Stack>
       </PageSection>
-    </>
+      <PageSection isWidthLimited>
+    <Stack hasGutter>
+      <StackItem>
+        <Title headingLevel="h2" size="xl">
+          Real use cases
+        </Title>
+        <Content component={ContentVariants.p} style={{ color: pf.color.textSubtle, marginTop: pf.space.xs }}>
+          This is a mock description of all use cases for the Toto page. You can list various scenarios here.
+        </Content>
+          <Grid hasGutter>
+            <GridItem span={12} md={4}>
+              <Card isFullHeight isCompact>
+                <CardBody>
+                  <Title headingLevel="h3" size="md">Use Case 1</Title>
+                  <Content component={ContentVariants.p}>Description of use case 1.</Content>
+                </CardBody>
+              </Card>
+            </GridItem>
+            <GridItem span={12} md={4}>
+              <Card isFullHeight isCompact>
+                <CardBody>
+                  <Title headingLevel="h3" size="md">Use Case 2</Title>
+                  <Content component={ContentVariants.p}>Description of use case 2.</Content>
+                </CardBody>
+              </Card>
+            </GridItem>
+            <GridItem span={12} md={4}>
+              <Card isFullHeight isCompact>
+                <CardBody>
+                  <Title headingLevel="h3" size="md">Use Case 3</Title>
+                  <Content component={ContentVariants.p}>Description of use case 3.</Content>
+                </CardBody>
+              </Card>
+            </GridItem>
+          </Grid>
+      </StackItem>
+    </Stack>
+  </PageSection>
+</>
   );
 };
 
